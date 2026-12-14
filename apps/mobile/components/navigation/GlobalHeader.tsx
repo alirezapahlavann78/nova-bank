@@ -1,4 +1,4 @@
-import { usePathname, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { View, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { IconButton, Typography } from "../ui";
@@ -7,11 +7,9 @@ import { useTheme } from "../../theme";
 
 export function GlobalHeader() {
   const router = useRouter();
-  const pathname = usePathname();
   const insets = useSafeAreaInsets();
   const theme = useTheme();
   const { user } = useAuth();
-  if (pathname === "/home" || pathname === "/dashboard" || pathname === "/ai") return null;
   return (
     <View style={[styles.container, { paddingTop: insets.top, backgroundColor: theme.background[0] }]}>
       <View style={styles.header}>

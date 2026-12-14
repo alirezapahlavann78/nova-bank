@@ -1,44 +1,27 @@
 # Nova Bank Execution State
 
-## Current stage
+**This file is reconciled.** The authoritative execution board is:
 
-**Stage 1 — Shared UI foundation and runtime gate**
+- `docs/NOVA_MASTER_EXECUTION_BOARD.md`
 
-Each stage must end with a named page/flow for user testing. The next stage starts only after the current gate is accepted.
+## Current reconciled state (2026-12-14)
 
-## Product rules
+- Branch: `arena/556e13bc-nova-bank`
+- HEAD: `e41383f6750d04ec216f698e6d014de0481ede5c`
+- Fixed roadmap: Waves 0–9 (no new waves/sprints)
+- Wave 0: DONE (prior verification report: `docs/ux/NOVA_WAVE_0_VERIFICATION.md`)
+- Wave 1: PARTIAL (source present; no dedicated verification report)
+- Sprint 2.1: BLOCKED — browser runtime unavailable; API/auth prerequisites unresolved.
+- Wave 2: PARTIAL / acceptance BLOCKED (mobile automated checks pass; mandatory interactive journeys unverified). Not DONE; Wave 3 is not authorized.
+- Waves 3–9: NOT_STARTED
 
-- Continue from the current repository state; do not rebuild from zero.
-- Follow the UX/design documents in `docs`, especially the migration plan, design system, page-by-page specification, and implementation plan.
-- Preserve backend contracts and authentication architecture.
-- Never invent financial data or unsupported capabilities.
-- Use Persian RTL, Vazirmatn, Iran-market terminology, and explicit unavailable states.
+## Wave 2 gate (must pass before Wave 3)
 
-## Stage 1 scope
+- 6 visible primary tabs: HOME / MONEY / PAY / GROW / CREDIT / AI
+- Profile and Notifications accessible from global header (not a 7th tab)
+- Legacy route compatibility + dynamic param preservation
+- Authenticated/unauthenticated root behavior
+- No redirect loops, back behavior verified
+- Interactive runtime evidence recorded
 
-- Shared glass background haze stays behind page content and never blocks interaction.
-- Shared safe-area spacing and bottom-content padding.
-- Consistent header/back-button behavior.
-- Bottom navigation exposes only Home, AI, and Credit.
-- Shared visual language for Home, AI, Credit, Goals/Budgets, Notifications, Analytics, and forms.
-
-## Stage 1 user-test gate
-
-Test these routes manually in Expo Web or the native target:
-
-1. `/home`
-2. `/ai`
-3. `/credit`
-4. `/goals`
-5. `/notifications`
-6. `/analytics`
-7. `/goals/new`
-8. `/budgets/new`
-
-Acceptance: content is visible, all controls are interactive, the haze is behind content, scrolling reaches the final content above the tab bar, RTL is readable, and back navigation works on secondary screens.
-
-## Next stage
-
-**Stage 2 — Notifications and custom alerts vertical slice**
-
-The first feature slice will cover real notifications, preferences, custom-alert creation/editing behavior, persistence, loading/error/empty states, and user acceptance.
+See `docs/NOVA_MASTER_EXECUTION_BOARD.md` for full evidence, blockers, and next authorized task.
