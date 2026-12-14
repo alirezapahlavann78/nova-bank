@@ -1,0 +1,11 @@
+{
+  "name": "nova-local-runtime-acceptance",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "login": "node login.cjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
+  }
+}

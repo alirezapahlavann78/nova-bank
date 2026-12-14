@@ -296,3 +296,50 @@ No browser console evidence was captured. Server logs are not evidence of absenc
 - `docs/ux/NOVA_EXECUTION_STATE.md`
 
 This acceptance attempt updated only the two documentation paths. Next authorized work: continue existing Sprint 2.1 acceptance; Wave 3 is not authorized.
+
+## 15. Sprint 2.1 local runtime preparation (2026-12-14)
+
+Status: **PARTIAL preparation / runtime acceptance BLOCKED**. Wave 2 not DONE; Wave 3 not started.
+Inspection: branch unchanged, HEAD `239cd971190de6017c6ffe3f1f80588b3215a824`, clean starting worktree.
+Node 22.22.3, Corepack pnpm 9.12.0; Expo Metro/static web configuration inspected.
+No installed system Chromium/Chrome/Edge, Docker or psql executable found. Existing npm-cache
+Playwright 1.49 package found but no browser. No new browser download attempted.
+`.env`, `apps/api/.env`, `apps/mobile/.env` absent; no secrets printed.
+Existing Compose defines Postgres 16 and Redis 7; API ConfigModule uses cwd `.env`,
+API listens on 0.0.0.0 with CORS and default /api/v1 prefix. No valid local connection/account
+established; API/auth runtime remains blocked. Windows machine is not accessible to this agent.
+
+Prepared isolated locked Playwright 1.66.0 tooling under `tools/local-runtime` (essential
+test-only dependency, not an app dependency), installed-browser configuration, real UI login
+capture, PowerShell runner, 40 discovered test cases across two viewports, and exact Windows
+setup/run/manual checklist in `tools/local-runtime/README.md`. Sensitive session/report artifacts
+are ignored. No product defect reproduced or fixed; no backend/schema/design changes.
+
+Executed commands/results:
+- `npm install --prefix tools/local-runtime --workspaces=false --ignore-scripts`: exit 0;
+  initial 1.49 tooling reported two audit issues, replaced before handoff.
+- `npm install --prefix tools/local-runtime --workspaces=false --ignore-scripts --save-dev --save-exact @playwright/test@latest`: exit 0; resolved/pinned 1.66.0, audit 0 vulnerabilities.
+- From tools/local-runtime: `npx --no-install playwright test --list`: exit 0, 40 cases discovered (NOT executed).
+- From tools/local-runtime: `npx --no-install playwright test --project=390x844 --grep 'all six tabs'`:
+  exit 1, browser launch blocked: installed msedge missing at /opt/microsoft/msedge/msedge.
+  No application interaction occurred; no interactive PASS.
+- `corepack pnpm --filter @nova-bank/mobile test:wave0`: exit 0 (35 routes).
+- `corepack pnpm --filter @nova-bank/mobile typecheck`: exit 0.
+- `corepack pnpm --filter @nova-bank/mobile lint`: exit 0, 35 warnings / 0 errors.
+- `git diff --check`: exit 0 after preparation.
+API tests/generation/build not rerun: previous engine restriction plus absent local env/services remain unresolved.
+
+User execution: follow README from Windows PowerShell, install locked tooling using
+`npm ci --prefix tools/local-runtime --workspaces=false`; start configured local API/DB/Expo;
+run `powershell -NoProfile -File tools/local-runtime/Run-Acceptance.ps1 -Login`, then
+`powershell -NoProfile -File tools/local-runtime/Run-Acceptance.ps1`.
+All 40 browser cases remain unverified. Additional mandatory manual gates: UI back controls,
+canonical detail back, actual SPA legacy-link transitions (normal anchor tests may reload),
+logout/post-logout access, and visual RTL/spacing/overlap review. No automatic PASS for these.
+
+Exact changed paths: `.gitignore`; `tools/local-runtime/package.json`;
+`tools/local-runtime/package-lock.json`; `tools/local-runtime/playwright.config.cjs`;
+`tools/local-runtime/login.cjs`; `tools/local-runtime/specs/navigation.spec.cjs`;
+`tools/local-runtime/Run-Acceptance.ps1`; `tools/local-runtime/README.md`;
+`docs/NOVA_MASTER_EXECUTION_BOARD.md`; `docs/ux/NOVA_EXECUTION_STATE.md`.
+Next authorized work remains Sprint 2.1 local acceptance only, fixed 10 Waves / 26 Sprints.

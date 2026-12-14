@@ -25,3 +25,11 @@
 - Interactive runtime evidence recorded
 
 See `docs/NOVA_MASTER_EXECUTION_BOARD.md` for full evidence, blockers, and next authorized task.
+
+## Local acceptance preparation (2026-12-14)
+
+Playwright suite + Windows runner prepared: `tools/local-runtime/README.md`.
+40 cases discovered, none verified in a browser; attempted test blocked by missing installed Edge.
+Local API/DB environment and real test account unresolved. User must execute Windows setup,
+real login capture, tests and the documented manual gates. Preparation PARTIAL; Sprint 2.1
+acceptance BLOCKED; Wave 2 not DONE; Wave 3 not authorized. See master board §15 for exact evidence.

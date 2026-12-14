@@ -48,3 +48,6 @@ prisma/migrations/*.sql
 tmp
 temp
 .cache
+
+# Local runtime acceptance: session tokens, screenshots and reports are sensitive
+/tools/local-runtime/artifacts/

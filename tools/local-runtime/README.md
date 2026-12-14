@@ -1,0 +1,88 @@
+# Sprint 2.1 — Windows local runtime acceptance
+
+Prepared, NOT accepted. This agent has access to a Linux sandbox, not your Windows machine.
+No browser download is performed by these scripts. Default browser is installed Microsoft Edge;
+set `$env:NOVA_BROWSER='chrome'` for installed Chrome. The isolated, locked Playwright
+package is tooling only: no application dependencies/contracts were changed.
+
+## 1. Local prerequisites (PowerShell, repository root)
+
+Use Node 22 and Corepack pnpm 9.12.0; Docker Desktop must be running.
+Do not reset/switch your working branch or overwrite existing `.env` files.
+
+```powershell
+corepack pnpm install --frozen-lockfile
+if (!(Test-Path apps/api/.env)) { Copy-Item .env.example apps/api/.env }
+if (!(Test-Path apps/mobile/.env)) { Copy-Item apps/mobile/.env.example apps/mobile/.env }
+docker compose -f infrastructure/docker/docker-compose.yml up -d
+corepack pnpm --filter @nova-bank/api exec prisma generate --schema prisma/schema.prisma
+corepack pnpm --filter @nova-bank/api exec prisma migrate deploy --schema prisma/schema.prisma
+npm ci --prefix tools/local-runtime --workspaces=false
+```
+
+Review `apps/api/.env` privately: DATABASE_URL must match your **isolated local**
+Postgres database, JWT_SECRET and REFRESH_TOKEN_SECRET must be valid local secrets.
+Never apply these commands to production or invent a test account. Existing Compose
+contains local development settings; use those or your own explicitly configured ones.
+Do not paste secrets into chat. Native bcrypt must build successfully during install.
+No `db push`, reset or schema change is needed. Resolve migration/setup errors before testing.
+API ConfigModule reads `.env` in API working directory.
+
+In terminal A: `corepack pnpm --filter @nova-bank/api dev`.
+Set `apps/mobile/.env` EXPO_PUBLIC_API_URL to your actual local API URL
+(usually `http://localhost:3000/api/v1` for a browser on **the same Windows machine**).
+An Arena remote preview cannot use browser-facing localhost: use a reachable API/proxy there.
+In terminal B: `corepack pnpm --filter @nova-bank/mobile exec expo start --web --port 8081 --host lan`.
+Register a legitimate local test user through the existing registration UI, or use
+an existing authorized local test account. No tokens, mocks or guard bypasses.
+
+## 2. Capture real login and run
+
+In terminal C, repository root:
+
+```powershell
+$env:NOVA_BROWSER='msedge' # installed Edge; use chrome if appropriate
+$env:NOVA_WEB_URL='http://localhost:8081'
+powershell -NoProfile -File tools/local-runtime/Run-Acceptance.ps1 -Login
+# Complete the REAL login in the opened browser, wait for /home, then press Enter.
+powershell -NoProfile -File tools/local-runtime/Run-Acceptance.ps1 -List
+powershell -NoProfile -File tools/local-runtime/Run-Acceptance.ps1
+```
+
+Login saves real browser storage to ignored `artifacts/session.json`. It may contain
+credentials/tokens: never commit/share it. Expired sessions must be recaptured; failing
+login/setup must not be interpreted as navigation acceptance. No API responses are mocked.
+Playwright storageState does not serialize sessionStorage; if the app's storage mechanism
+cannot survive capture, report a prerequisite failure rather than injecting tokens.
+Reports/screenshots in ignored `artifacts/` may contain personal financial data. Review
+and redact before sharing. Delete artifacts/session.json after testing.
+
+40 discovered test cases: two viewports (390×844, 430×932), six-tab count/selection/round trips,
+header profile/notifications/search from each tab and browser back, explicit unavailable
+search text, all 8 static and 6 dynamic legacy redirects with exact final paths/IDs,
+back after redirects, root/refresh session and clean-context protected-route guard.
+Every normal test collects console errors/page errors and fails on them (no allowlist).
+Screenshots and horizontal document overflow assertions supplement visual review.
+
+## 3. Required manual evidence — NOT replaced by the automated suite
+
+- At both viewports inspect each saved tab screenshot and live page: RTL, Vazirmatn,
+  label/icon/active indicator, header/safe area, bottom overlap, clipped text/cards,
+  blank/unresponsive content; scroll the entire page. Screenshots alone do not assert these.
+- Click the actual **in-app back control** on profile, notifications and a canonical
+  detail reached through its UI. Verify expected origin, no unexpected exit/loop.
+- Automated legacy tests click normal same-origin anchors and observe browser-executed
+  redirects. They can reload the document: they do NOT prove SPA/client-router transitions.
+  Use existing UI links where available to exercise each legacy mapping. If a mapping has
+  no UI entry point, record that client-router transition as unverified; do not claim PASS.
+- For real detail content/back checks use legitimate IDs from your local data as well as
+  the required synthetic `test-*` redirect IDs. Those IDs may yield not-found states.
+- In a fresh browser context open `/money` and observe login redirect. Log in through UI;
+  open `/`, verify `/home`; refresh `/money`, verify session; use actual logout control;
+  reopen `/money`, verify login and denied financial data access. Capture URL/UI/network
+  outcome for each step. Logout and post-logout authorization are manual, not automated.
+- Capture runtime console errors and record all failures with repro/root cause before fixes.
+
+Update the master board with real executed results and user review; do not mark Wave 2
+DONE from discovery, HTTP responses, screenshots alone, or mere suite creation. Wave 3
+remains unauthorized until all existing acceptance gates pass.
