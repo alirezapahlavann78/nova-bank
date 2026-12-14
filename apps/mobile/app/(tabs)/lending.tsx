@@ -1,137 +1,48 @@
-import { View, Text, ScrollView, StyleSheet } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import {
-  GlassView,
-  GlassActionTile,
-  GradientBackground,
-  MoneyText,
-  ScreenState,
-} from "../../components/ui";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { GradientBackground, GlassSurface, MoneyText, ScreenState } from "../../components/ui";
+import { fontFamily } from "../../components/AppTypography";
 import { useAuth } from "../../hooks/useAuth";
 import { useCreditScore, useFinancialHealth } from "../../hooks/useCredit";
-import { fa } from "../../localization";
 import { formatCurrency } from "../../utils/format";
+import { useTheme } from "../../theme";
 
-export default function LendingDashboardScreen() {
-  const { accessToken } = useAuth();
-  const router = useRouter();
-  const { data: creditScore, isLoading: scoreLoading } = useCreditScore(accessToken || "");
-  const { data: health, isLoading: healthLoading } = useFinancialHealth(accessToken || "");
+type IconName = React.ComponentProps<typeof Ionicons>["name"];
+type Action = { icon: IconName; title: string; subtitle: string; tone: string; onPress: () => void };
 
-  if (!accessToken) {
-    router.replace("/(auth)/login");
-    return null;
-  }
-
-  const isLoading = scoreLoading || healthLoading;
-
-  const getScoreColor = (band: string) => {
-    const colors: Record<string, string> = {
-      POOR: "text-red-600",
-      FAIR: "text-orange-500",
-      GOOD: "text-yellow-500",
-      VERY_GOOD: "text-green-500",
-      EXCELLENT: "text-blue-600",
-    };
-    return colors[band] || "text-gray-600";
-  };
-
-  return (
-    <GradientBackground>
-      <ScrollView
-        className="flex-1"
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ padding: 24, paddingBottom: 120 }}
-      >
-        <View>
-          <GlassView className="p-4 mb-4">
-            <Text className="text-2xl font-bold text-gray-900">{fa.lending.lending}</Text>
-          </GlassView>
-
-          {isLoading ? (
-            <ScreenState state="loading" title={fa.common.loading} />
-          ) : (
-            <>
-              <GlassView className="p-6 mb-6">
-                <Text className="text-sm text-gray-500 mb-1">{fa.lending.creditScore}</Text>
-                {creditScore ? (
-                  <>
-                    <View className="flex-row items-end mb-2">
-                      <Text className={`text-4xl font-bold ${getScoreColor(creditScore.band)}`}>
-                        {creditScore.score}
-                      </Text>
-                      <Text className="text-lg text-gray-500 mb-1.5 ml-2">{creditScore.band}</Text>
-                    </View>
-                    {creditScore.previousScore && (
-                      <Text className="text-sm text-gray-500">
-                        {fa.lending.previousScore}: {creditScore.previousScore}
-                      </Text>
-                    )}
-                    {creditScore.reasons.length > 0 && (
-                      <Text className="text-xs text-gray-400 mt-2">
-                        دلایل: {creditScore.reasons.join(", ")}
-                      </Text>
-                    )}
-                  </>
-                ) : (
-                  <Text className="text-gray-400">امتیاز اعتباری در دسترس نیست</Text>
-                )}
-              </GlassView>
-
-              <GlassView className="p-6 mb-6">
-                <Text className="text-sm text-gray-500 mb-1">{fa.lending.financialHealth}</Text>
-                {health ? (
-                  <>
-                    <MoneyText className="mb-2">{formatCurrency(health.totalActiveDebt)}</MoneyText>
-                    <Text className="text-sm text-gray-500">
-                      {health.activeLoanCount} {fa.lending.loans} {fa.lending.active}
-                    </Text>
-                  </>
-                ) : (
-                  <Text className="text-gray-400">اطلاعات مالی در دسترس نیست</Text>
-                )}
-              </GlassView>
-
-              <View style={styles.actionRow}>
-                <GlassActionTile
-                  icon="layers-outline"
-                  onPress={() => router.push("/lending/products")}
-                  title={fa.lending.loanProducts}
-                  subtitle="محصولات وام"
-                />
-                <GlassActionTile
-                  icon="documents-outline"
-                  onPress={() => router.push("/lending/applications")}
-                  title={fa.lending.loanApplications}
-                  subtitle="درخواست‌ها"
-                />
-              </View>
-              <View style={styles.actionRow}>
-                <GlassActionTile
-                  icon="wallet-outline"
-                  onPress={() => router.push("/lending/my-loans")}
-                  title={fa.lending.myLoans}
-                  subtitle="وام‌های من"
-                />
-                <GlassActionTile
-                  icon="checkmark-circle-outline"
-                  onPress={() => router.push("/lending/eligibility")}
-                  title={fa.lending.checkEligibility}
-                  subtitle="بررسی صلاحیت"
-                />
-              </View>
-            </>
-          )}
-        </View>
-      </ScrollView>
-    </GradientBackground>
-  );
+function ServiceCard({ action }: { action: Action }) {
+  const theme = useTheme();
+  return <Pressable accessibilityRole="button" accessibilityLabel={action.title} onPress={action.onPress} style={({ pressed }) => [styles.servicePressable, pressed && styles.pressed]}><GlassSurface radius="card" intensity={48} style={[styles.serviceCard, { borderColor: `${action.tone}55` }]}><View style={[styles.serviceIcon, { backgroundColor: `${action.tone}22`, borderColor: `${action.tone}66` }]}><Ionicons name={action.icon} size={23} color={action.tone} /></View><View style={styles.serviceCopy}><Text style={[styles.serviceTitle, { color: theme.textPrimary }]}>{action.title}</Text><Text style={[styles.serviceSubtitle, { color: theme.textSecondary }]}>{action.subtitle}</Text></View><View style={[styles.serviceArrow, { backgroundColor: `${action.tone}18` }]}><Ionicons name="chevron-back" size={18} color={action.tone} /></View></GlassSurface></Pressable>;
 }
 
-const styles = StyleSheet.create({
-  actionRow: {
-    flexDirection: "row",
-    gap: 12,
-    marginBottom: 12,
-  },
+function ScoreGauge({ score, band, tint }: { score: number; band: string; tint: string }) {
+  const progress = Math.min(100, Math.max(0, score / 850 * 100));
+  return <View style={[styles.gauge, { borderColor: `${tint}32` }]}><View style={[styles.gaugeArc, { borderColor: tint, borderRightColor: "transparent", transform: [{ rotate: `${progress * 2.7 - 45}deg` }] }]} /><View style={styles.gaugeCenter}><Text style={styles.gaugeScore}>{score || "—"}</Text><Text style={[styles.gaugeBand, { color: tint }]}>{band || "—"}</Text></View></View>;
+}
+
+export default function LendingDashboardScreen() {
+  const router = useRouter(); const theme = useTheme(); const insets = useSafeAreaInsets(); const { accessToken } = useAuth();
+  const { data: creditScore, isLoading: scoreLoading } = useCreditScore(accessToken || ""); const { data: health, isLoading: healthLoading } = useFinancialHealth(accessToken || "");
+  if (!accessToken) { router.replace("/(auth)/login"); return null; }
+  const loading = scoreLoading || healthLoading; const score = creditScore?.score ?? 0;
+  const actions: Action[] = [
+    { icon: "documents-outline", title: "درخواست‌های وام", subtitle: "پیگیری درخواست‌های ثبت‌شده", tone: "#8b5cf6", onPress: () => router.push("/lending/applications") },
+    { icon: "shield-checkmark-outline", title: "بررسی صلاحیت", subtitle: "بررسی سریع شرایط دریافت وام", tone: "#06b6d4", onPress: () => router.push("/lending/eligibility") },
+    { icon: "wallet-outline", title: "وام‌های من", subtitle: "جزئیات و اقساط وام‌های فعال", tone: "#b06cff", onPress: () => router.push("/lending/my-loans") },
+    { icon: "layers-outline", title: "محصولات وام", subtitle: "مقایسه گزینه‌های موجود", tone: "#2563eb", onPress: () => router.push("/lending/products") },
+  ];
+  return <GradientBackground ambient="objects"><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.content, { paddingTop: insets.top + 8, paddingBottom: Math.max(120, insets.bottom + 105) }]}>
+    <View style={styles.header}><Pressable accessibilityRole="button" accessibilityLabel="بازگشت" onPress={() => router.back()} style={styles.backButton}><Ionicons name="arrow-forward" size={22} color={theme.textPrimary} /></Pressable><View style={styles.headerCopy}><Text style={[styles.headerEyebrow, { color: theme.textSecondary }]}>مرکز خدمات مالی</Text><Text style={[styles.headerTitle, { color: theme.textPrimary }]}>اعتبار و وام‌دهی</Text></View><View style={[styles.headerBadge, { backgroundColor: `${theme.tint}18`, borderColor: `${theme.tint}44` }]}><Ionicons name="shield-checkmark" size={22} color={theme.tint} /></View></View>
+    <GlassSurface radius="card" intensity={50} style={styles.intro}><View style={styles.introCopy}><Text style={[styles.introTitle, { color: theme.textPrimary }]}>تصمیم‌های مالی مطمئن‌تر</Text><Text style={[styles.introText, { color: theme.textSecondary }]}>امتیازت را بشناس، شرایط وام را بررسی کن و مسیر مناسب خودت را انتخاب کن.</Text></View><View style={[styles.introOrb, { backgroundColor: `${theme.tint}28`, borderColor: `${theme.tint}70` }]}><Ionicons name="card-outline" size={38} color={theme.tint} /></View></GlassSurface>
+    {loading ? <ScreenState state="loading" title="در حال دریافت اطلاعات اعتبار..." /> : <>
+      <GlassSurface radius="card" intensity={55} elevated style={styles.scoreCard}><View style={styles.scoreHeader}><View><Text style={[styles.cardTitle, { color: theme.textPrimary }]}>امتیاز اعتباری شما</Text><Text style={[styles.cardSubtitle, { color: theme.textSecondary }]}>ارزیابی رفتار مالی و سابقه بازپرداخت</Text></View><View style={[styles.livePill, { backgroundColor: `${theme.success}18` }]}><View style={[styles.liveDot, { backgroundColor: theme.success }]} /><Text style={[styles.liveText, { color: theme.success }]}>به‌روز</Text></View></View><View style={styles.scoreMain}><View style={styles.scoreCopy}><Text style={[styles.scoreNumber, { color: theme.textPrimary }]}>{creditScore ? score : "—"}</Text><Text style={[styles.scoreBand, { color: theme.warning }]}>{creditScore?.band ?? "اطلاعات کافی نیست"}</Text><Text style={[styles.scoreHint, { color: theme.textSecondary }]}>{creditScore ? "امتیازت بر اساس اطلاعات موجود محاسبه شده" : "پس از تکمیل اطلاعات نمایش داده می‌شود"}</Text></View><ScoreGauge score={score} band={creditScore?.band ?? ""} tint={theme.tint} /></View><View style={styles.scaleRow}><Text style={[styles.scaleLabel, { color: theme.textSecondary }]}>۰</Text><View style={[styles.scaleTrack, { backgroundColor: `${theme.tint}20` }]}><View style={[styles.scaleFill, { backgroundColor: theme.tint, width: `${Math.min(100, Math.max(0, score / 850 * 100))}%` }]} /></View><Text style={[styles.scaleLabel, { color: theme.textSecondary }]}>۸۵۰</Text></View>{creditScore?.previousScore !== null && creditScore?.previousScore !== undefined ? <View style={[styles.previousRow, { borderTopColor: theme.divider }]}><Ionicons name="trending-up" size={18} color={theme.success} /><Text style={[styles.previousText, { color: theme.textSecondary }]}>امتیاز قبلی: {creditScore.previousScore}</Text><Text style={[styles.previousDelta, { color: score >= creditScore.previousScore ? theme.success : theme.warning }]}>{score >= creditScore.previousScore ? "روند مثبت" : "نیازمند توجه"}</Text></View> : null}{creditScore?.reasons?.length ? <Text style={[styles.reasons, { color: theme.textSecondary }]}>عوامل مؤثر: {creditScore.reasons.join("، ")}</Text> : null}</GlassSurface>
+      <GlassSurface radius="card" intensity={42} style={styles.debtCard}><View style={styles.sectionLine}><Text style={[styles.cardTitle, { color: theme.textPrimary }]}>نمای کلی تعهدات</Text><Ionicons name="pulse-outline" size={22} color={theme.tint} /></View>{health ? <View style={styles.debtBody}><View><Text style={[styles.debtLabel, { color: theme.textSecondary }]}>مجموع بدهی فعال</Text><MoneyText size="xl">{formatCurrency(health.totalActiveDebt)}</MoneyText></View><View style={[styles.debtStatus, { backgroundColor: `${theme.tint}18` }]}><Ionicons name="layers-outline" size={22} color={theme.tint} /><Text style={[styles.debtStatusText, { color: theme.textPrimary }]}>مدیریت‌پذیر</Text></View></View> : <Text style={[styles.noData, { color: theme.textSecondary }]}>اطلاعات تعهدات مالی در دسترس نیست</Text>}</GlassSurface>
+      <View style={styles.sectionTitleRow}><Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>دسترسی سریع</Text><Text style={[styles.sectionHint, { color: theme.textSecondary }]}>خدمات پرکاربرد</Text></View><View style={styles.servicesGrid}>{actions.map((action) => <View style={styles.serviceGridItem} key={action.title}><ServiceCard action={action} /></View>)}</View><Pressable accessibilityRole="button" accessibilityLabel="تاریخچه امتیاز اعتباری" onPress={() => router.push("/credit/score-history" as never)} style={[styles.history, { borderColor: theme.glassBorder }]}><View style={[styles.historyIcon, { backgroundColor: `${theme.tint}18` }]}><Ionicons name="analytics-outline" size={21} color={theme.tint} /></View><Text style={[styles.historyText, { color: theme.textPrimary }]}>تاریخچه و جزئیات امتیاز</Text><Ionicons name="chevron-back" size={20} color={theme.tint} /></Pressable>
+    </>}
+  </ScrollView></GradientBackground>;
+}
+
+const styles = StyleSheet.create({ content: { paddingHorizontal: 16 }, header: { minHeight: 65, flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }, headerCopy: { flex: 1, alignItems: "flex-end", paddingHorizontal: 12 }, headerEyebrow: { fontFamily: fontFamily.regular, fontSize: 11, marginBottom: 2 }, headerTitle: { fontFamily: fontFamily.extraBold, fontSize: 22 }, headerBadge: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center", borderWidth: 1 }, backButton: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,.42)", borderWidth: 1, borderColor: "rgba(255,255,255,.7)" }, intro: { minHeight: 142, padding: 20, flexDirection: "row-reverse", alignItems: "center", gap: 13, marginBottom: 14 }, introCopy: { flex: 1, paddingLeft: 8 }, introTitle: { fontFamily: fontFamily.extraBold, fontSize: 22, lineHeight: 32, textAlign: "right" }, introText: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 22, textAlign: "right", marginTop: 7 }, introOrb: { width: 82, height: 82, borderRadius: 41, alignItems: "center", justifyContent: "center", borderWidth: 1 }, scoreCard: { padding: 22, marginBottom: 14 }, scoreHeader: { flexDirection: "row-reverse", justifyContent: "space-between", alignItems: "flex-start" }, cardTitle: { fontFamily: fontFamily.extraBold, fontSize: 19, textAlign: "right" }, cardSubtitle: { fontFamily: fontFamily.regular, fontSize: 11, textAlign: "right", marginTop: 5 }, livePill: { flexDirection: "row-reverse", alignItems: "center", gap: 5, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 12 }, liveDot: { width: 7, height: 7, borderRadius: 4 }, liveText: { fontFamily: fontFamily.bold, fontSize: 10 }, scoreMain: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", marginTop: 20, minHeight: 184 }, scoreCopy: { flex: 1, alignItems: "flex-end", paddingRight: 9 }, scoreNumber: { fontFamily: fontFamily.extraBold, fontSize: 68, lineHeight: 79 }, scoreBand: { fontFamily: fontFamily.bold, fontSize: 22, marginTop: 2 }, scoreHint: { fontFamily: fontFamily.regular, fontSize: 11, lineHeight: 19, textAlign: "right", marginTop: 9 }, gauge: { width: 176, height: 176, borderRadius: 88, borderWidth: 17, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,.12)" }, gaugeArc: { position: "absolute", width: 176, height: 176, borderRadius: 88, borderWidth: 17 }, gaugeCenter: { alignItems: "center" }, gaugeScore: { color: "#fff", fontFamily: fontFamily.extraBold, fontSize: 34 }, gaugeBand: { fontFamily: fontFamily.bold, fontSize: 13, marginTop: 3 }, scaleRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 15 }, scaleTrack: { flex: 1, height: 8, borderRadius: 4, overflow: "hidden" }, scaleFill: { height: "100%", borderRadius: 4 }, scaleLabel: { fontFamily: fontFamily.regular, fontSize: 10 }, previousRow: { flexDirection: "row-reverse", alignItems: "center", gap: 7, borderTopWidth: 1, paddingTop: 12, marginTop: 15 }, previousText: { fontFamily: fontFamily.regular, fontSize: 11, flex: 1, textAlign: "right" }, previousDelta: { fontFamily: fontFamily.bold, fontSize: 11 }, reasons: { fontFamily: fontFamily.regular, fontSize: 11, lineHeight: 19, textAlign: "right", marginTop: 10 }, debtCard: { padding: 18, marginBottom: 18 }, sectionLine: { flexDirection: "row-reverse", justifyContent: "space-between", alignItems: "center" }, debtBody: { flexDirection: "row-reverse", justifyContent: "space-between", alignItems: "center", marginTop: 15 }, debtLabel: { fontFamily: fontFamily.regular, fontSize: 12, textAlign: "right", marginBottom: 4 }, debtStatus: { minWidth: 100, minHeight: 67, borderRadius: 18, alignItems: "center", justifyContent: "center", gap: 4 }, debtStatusText: { fontFamily: fontFamily.bold, fontSize: 11 }, noData: { fontFamily: fontFamily.regular, fontSize: 13, textAlign: "right", marginTop: 14 }, sectionTitleRow: { flexDirection: "row-reverse", alignItems: "baseline", justifyContent: "space-between", marginBottom: 10 }, sectionTitle: { fontFamily: fontFamily.extraBold, fontSize: 18, textAlign: "right" }, sectionHint: { fontFamily: fontFamily.regular, fontSize: 11 }, servicesGrid: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 10 }, serviceGridItem: { width: "48.5%" }, servicePressable: { marginBottom: 0 }, pressed: { opacity: .78 }, serviceCard: { minHeight: 142, padding: 14, alignItems: "flex-end", gap: 9 }, serviceIcon: { width: 50, height: 50, borderRadius: 17, alignItems: "center", justifyContent: "center", borderWidth: 1 }, serviceCopy: { width: "100%", flex: 1, paddingLeft: 40 }, serviceTitle: { fontFamily: fontFamily.extraBold, fontSize: 14, textAlign: "right" }, serviceSubtitle: { fontFamily: fontFamily.regular, fontSize: 10, lineHeight: 17, textAlign: "right", marginTop: 4 }, serviceArrow: { position: "absolute", left: 11, bottom: 11, width: 27, height: 27, borderRadius: 14, alignItems: "center", justifyContent: "center" }, history: { minHeight: 62, borderRadius: 19, backgroundColor: "rgba(255,255,255,.34)", borderWidth: 1, flexDirection: "row-reverse", alignItems: "center", gap: 10, paddingHorizontal: 14, marginTop: 12 }, historyIcon: { width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center" }, historyText: { flex: 1, fontFamily: fontFamily.bold, fontSize: 14, textAlign: "right" },
 });

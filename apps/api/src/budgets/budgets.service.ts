@@ -3,6 +3,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { CreateBudgetDto } from './dto/create-budget.dto';
 import { UpdateBudgetDto } from './dto/update-budget.dto';
+import { CreateBudgetAllocationDto } from './dto/create-budget-allocation.dto';
 
 @Injectable()
 export class BudgetsService {
@@ -132,6 +133,33 @@ export class BudgetsService {
 
     await this.prisma.budget.update({ where: { id }, data: { isActive: false } });
     return { success: true };
+  }
+
+  async allocate(id: string, userId: string, dto: CreateBudgetAllocationDto) {
+    if (!Number.isInteger(dto.amount) || dto.amount <= 0) throw new BadRequestException('Allocation amount must be positive');
+    const budget = await this.prisma.budget.findFirst({ where: { id, userId, isActive: true } });
+    if (!budget) throw new NotFoundException('Budget not found');
+    const selected = await this.prisma.account.findFirst({ where: { id: dto.sourceAccountId, userId, isActive: true } });
+    if (!selected) throw new NotFoundException('Source account not found');
+    if (selected.currency !== budget.currency) throw new BadRequestException('Account and budget currencies must match');
+
+    return this.prisma.$transaction(async (tx: any) => {
+      let fundingAccount = budget.fundingAccountId ? await tx.account.findUnique({ where: { id: budget.fundingAccountId } }) : null;
+      if (!fundingAccount) {
+        fundingAccount = await tx.account.create({ data: { userId, name: `بودجه - ${budget.name}`, type: 'WALLET', currency: budget.currency, balance: 0 } });
+        await tx.budget.update({ where: { id }, data: { fundingAccountId: fundingAccount.id } });
+      }
+      const allocating = (dto.direction ?? 'ALLOCATE') === 'ALLOCATE';
+      if (allocating && selected.balance < dto.amount) throw new BadRequestException('Insufficient balance');
+      if (!allocating && fundingAccount.balance < dto.amount) throw new BadRequestException('Insufficient allocated balance');
+      const sourceId = allocating ? selected.id : fundingAccount.id;
+      const destinationId = allocating ? fundingAccount.id : selected.id;
+      const transfer = await tx.transfer.create({ data: { userId, sourceAccountId: sourceId, destinationAccountId: destinationId, amount: dto.amount, currency: budget.currency, description: dto.description ?? `${allocating ? 'تخصیص به' : 'برداشت از'} بودجه ${budget.name}`, transactionDate: new Date() } });
+      await tx.account.update({ where: { id: sourceId }, data: { balance: { decrement: dto.amount } } });
+      await tx.account.update({ where: { id: destinationId }, data: { balance: { increment: dto.amount } } });
+      const allocation = await tx.budgetAllocation.create({ data: { userId, budgetId: id, sourceAccountId: selected.id, amount: dto.amount, direction: allocating ? 'ALLOCATE' : 'WITHDRAW', transferId: transfer.id } });
+      return { allocation, allocatedAmount: allocating ? fundingAccount.balance + dto.amount : fundingAccount.balance - dto.amount, fundingAccountId: fundingAccount.id };
+    });
   }
 
   async checkBudgetAlerts(userId: string, transactionDate: Date, amount: number) {

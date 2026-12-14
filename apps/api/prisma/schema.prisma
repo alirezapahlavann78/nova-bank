@@ -109,32 +109,33 @@ model User {
   investmentTransactions InvestmentTransaction[]
   watchlists             Watchlist[]
   watchlistItems         WatchlistItem[]
-   beneficiaries          Beneficiary[]
-   paymentTemplates       PaymentTemplate[]
-   payments               Payment[]
-   paymentAudits          PaymentAudit[]
-   scheduledPayments      ScheduledPayment[]
-   paymentExecutions      PaymentExecution[]
-   creditProfile          CreditProfile?
-   creditScoreHistory     CreditScoreHistory[]
-   loanProducts           LoanProduct[]
-   loanApplications       LoanApplication[]
-   loans                  Loan[]
-   loanInstallments       LoanInstallment[]
-   loanPayments           LoanPayment[]
-   creditAudits           CreditAudit[]
+  beneficiaries          Beneficiary[]
+  paymentTemplates       PaymentTemplate[]
+  payments               Payment[]
+  paymentAudits          PaymentAudit[]
+  scheduledPayments      ScheduledPayment[]
+  paymentExecutions      PaymentExecution[]
+  creditProfile          CreditProfile?
+  creditScoreHistory     CreditScoreHistory[]
+  loanProducts           LoanProduct[]
+  loanApplications       LoanApplication[]
+  loans                  Loan[]
+  loanInstallments       LoanInstallment[]
+  loanPayments           LoanPayment[]
+  creditAudits           CreditAudit[]
+  budgetAllocations      BudgetAllocation[]
 
-   @@index([phone])
-   @@index([email])
+  @@index([phone])
+  @@index([email])
 }
 
 model Session {
-  id              String    @id @default(uuid())
-  refreshTokenHash String   @unique
-  expiresAt       DateTime
-  revokedAt       DateTime?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  id               String    @id @default(uuid())
+  refreshTokenHash String    @unique
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -178,25 +179,27 @@ model Bank {
 }
 
 model Account {
-  id           String     @id @default(uuid())
-  userId       String
-  bankId       String?
-  name         String
-  type         AccountType
+  id            String      @id @default(uuid())
+  userId        String
+  bankId        String?
+  name          String
+  type          AccountType
   accountNumber String?
-  currency     Currency   @default(IRT)
-  balance      Int        @default(0)
-  isActive     Boolean    @default(true)
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
+  currency      Currency    @default(IRT)
+  balance       Int         @default(0)
+  isActive      Boolean     @default(true)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
 
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  bank      Bank?     @relation(fields: [bankId], references: [id])
-  cards     Card[]
-  transactions Transaction[]
+  user                  User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bank                  Bank?                  @relation(fields: [bankId], references: [id])
+  cards                 Card[]
+  transactions          Transaction[]
   recurringTransactions RecurringTransaction[]
-  outgoingTransfers Transfer[] @relation("TransferSource")
-  incomingTransfers Transfer[] @relation("TransferDestination")
+  outgoingTransfers     Transfer[]             @relation("TransferSource")
+  incomingTransfers     Transfer[]             @relation("TransferDestination")
+  budgetFunding         Budget?                @relation("BudgetFundingAccount")
+  budgetAllocations     BudgetAllocation[]
 
   @@index([userId])
   @@index([userId, bankId])
@@ -204,18 +207,18 @@ model Account {
 }
 
 model Card {
-  id           String     @id @default(uuid())
-  userId       String
-  accountId    String
-  name         String
-  last4        String
-  cardType     CardType
-  isActive     Boolean    @default(true)
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime @updatedAt
+  id        String   @id @default(uuid())
+  userId    String
+  accountId String
+  name      String
+  last4     String
+  cardType  CardType
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  account Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([userId, accountId])
@@ -223,21 +226,21 @@ model Card {
 }
 
 model Category {
-  id        String        @id @default(uuid())
+  id        String       @id @default(uuid())
   userId    String?
   name      String
   nameEn    String
   icon      String?
   type      CategoryType
-  isSystem  Boolean       @default(false)
-  isActive  Boolean       @default(true)
-  createdAt DateTime      @default(now())
-  updatedAt DateTime      @updatedAt
+  isSystem  Boolean      @default(false)
+  isActive  Boolean      @default(true)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
 
-  user                 User?          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  transactions         Transaction[]
+  user                  User?                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions          Transaction[]
   recurringTransactions RecurringTransaction[]
-  budgets              Budget[]
+  budgets               Budget[]
 
   @@index([userId])
   @@index([type])
@@ -256,9 +259,9 @@ model Transaction {
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
 
-  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  account   Account    @relation(fields: [accountId], references: [id])
-  category  Category   @relation(fields: [categoryId], references: [id])
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account  Account  @relation(fields: [accountId], references: [id])
+  category Category @relation(fields: [categoryId], references: [id])
 
   @@index([userId])
   @@index([userId, accountId])
@@ -268,20 +271,21 @@ model Transaction {
 }
 
 model Transfer {
-  id                  String    @id @default(uuid())
-  userId              String
-  sourceAccountId     String
+  id                   String   @id @default(uuid())
+  userId               String
+  sourceAccountId      String
   destinationAccountId String
-  amount              Int
-  currency            Currency @default(IRT)
-  description         String?
-  transactionDate     DateTime
-  createdAt           DateTime  @default(now())
-  updatedAt           DateTime @updatedAt
+  amount               Int
+  currency             Currency @default(IRT)
+  description          String?
+  transactionDate      DateTime
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
 
-  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  sourceAccount     Account  @relation("TransferSource", fields: [sourceAccountId], references: [id])
-  destinationAccount Account @relation("TransferDestination", fields: [destinationAccountId], references: [id])
+  user               User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sourceAccount      Account           @relation("TransferSource", fields: [sourceAccountId], references: [id])
+  destinationAccount Account           @relation("TransferDestination", fields: [destinationAccountId], references: [id])
+  budgetAllocation   BudgetAllocation?
 
   @@index([userId])
   @@index([userId, sourceAccountId])
@@ -290,25 +294,25 @@ model Transfer {
 }
 
 model RecurringTransaction {
-  id          String            @id @default(uuid())
+  id          String             @id @default(uuid())
   userId      String
   accountId   String
   categoryId  String
   type        TransactionType
   amount      Int
-  currency    Currency          @default(IRT)
+  currency    Currency           @default(IRT)
   description String?
   frequency   RecurringFrequency
   startDate   DateTime
   endDate     DateTime?
   nextRunAt   DateTime
-  isActive    Boolean           @default(true)
-  createdAt   DateTime          @default(now())
-  updatedAt   DateTime          @updatedAt
+  isActive    Boolean            @default(true)
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
 
-  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  account  Account   @relation(fields: [accountId], references: [id])
-  category Category  @relation(fields: [categoryId], references: [id])
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account  Account  @relation(fields: [accountId], references: [id])
+  category Category @relation(fields: [categoryId], references: [id])
 
   @@index([userId])
   @@index([userId, accountId])
@@ -317,21 +321,24 @@ model RecurringTransaction {
 }
 
 model Budget {
-  id          String      @id @default(uuid())
-  userId      String
-  categoryId  String?
-  name        String
-  amount      Int
-  currency    Currency    @default(IRT)
-  period      BudgetPeriod
-  startDate   DateTime
-  endDate     DateTime
-  isActive    Boolean     @default(true)
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
+  id         String       @id @default(uuid())
+  userId     String
+  categoryId String?
+  name       String
+  amount     Int
+  currency   Currency     @default(IRT)
+  period     BudgetPeriod
+  startDate  DateTime
+  endDate    DateTime
+  isActive   Boolean      @default(true)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
 
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  category  Category? @relation(fields: [categoryId], references: [id])
+  user             User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category         Category?          @relation(fields: [categoryId], references: [id])
+  fundingAccountId String?            @unique
+  fundingAccount   Account?           @relation("BudgetFundingAccount", fields: [fundingAccountId], references: [id])
+  allocations      BudgetAllocation[]
 
   @@index([userId])
   @@index([userId, categoryId])
@@ -339,19 +346,43 @@ model Budget {
   @@index([userId, isActive])
 }
 
+enum BudgetAllocationDirection {
+  ALLOCATE
+  WITHDRAW
+}
+
+model BudgetAllocation {
+  id              String                    @id @default(uuid())
+  userId          String
+  budgetId        String
+  sourceAccountId String
+  amount          Int
+  direction       BudgetAllocationDirection
+  transferId      String                    @unique
+  createdAt       DateTime                  @default(now())
+
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  budget        Budget   @relation(fields: [budgetId], references: [id], onDelete: Cascade)
+  sourceAccount Account  @relation(fields: [sourceAccountId], references: [id])
+  transfer      Transfer @relation(fields: [transferId], references: [id], onDelete: Cascade)
+
+  @@index([userId, budgetId])
+  @@index([budgetId, createdAt])
+}
+
 model Goal {
-  id            String    @id @default(uuid())
+  id            String   @id @default(uuid())
   userId        String
   name          String
   description   String?
   targetAmount  Int
-  currentAmount Int        @default(0)
-  currency      Currency   @default(IRT)
+  currentAmount Int      @default(0)
+  currency      Currency @default(IRT)
   targetDate    DateTime
-  isCompleted   Boolean    @default(false)
-  isActive      Boolean    @default(true)
-  goalType      GoalType   @default(SAVINGS)
-  createdAt     DateTime   @default(now())
+  isCompleted   Boolean  @default(false)
+  isActive      Boolean  @default(true)
+  goalType      GoalType @default(SAVINGS)
+  createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -406,16 +437,16 @@ enum ExecutionStatus {
 }
 
 model Notification {
-  id        String          @id @default(uuid())
+  id        String           @id @default(uuid())
   userId    String
   type      NotificationType
   title     String
   body      String
   data      Json?
-  isRead    Boolean         @default(false)
+  isRead    Boolean          @default(false)
   readAt    DateTime?
-  createdAt DateTime        @default(now())
-  updatedAt DateTime        @updatedAt
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -426,19 +457,19 @@ model Notification {
 }
 
 model NotificationPreference {
-  id              String   @id @default(uuid())
-  userId          String   @unique
-  budgetAlerts    Boolean  @default(true)
-  goalAlerts      Boolean  @default(true)
-  transactionAlerts Boolean @default(false)
-  transferAlerts  Boolean  @default(false)
-  paymentAlerts   Boolean  @default(false)
-  loanAlerts      Boolean  @default(true)
-  creditAlerts    Boolean  @default(true)
-  systemAlerts    Boolean  @default(true)
-  pushEnabled     Boolean  @default(true)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id                String   @id @default(uuid())
+  userId            String   @unique
+  budgetAlerts      Boolean  @default(true)
+  goalAlerts        Boolean  @default(true)
+  transactionAlerts Boolean  @default(false)
+  transferAlerts    Boolean  @default(false)
+  paymentAlerts     Boolean  @default(false)
+  loanAlerts        Boolean  @default(true)
+  creditAlerts      Boolean  @default(true)
+  systemAlerts      Boolean  @default(true)
+  pushEnabled       Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
@@ -478,19 +509,19 @@ enum AIToolRiskLevel {
 }
 
 model AIConversation {
-  id          String    @id @default(uuid())
-  userId      String
-  agentId     String
-  title       String?
-  startedAt   DateTime  @default(now())
-  endedAt     DateTime?
-  isActive    Boolean   @default(true)
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  id        String    @id @default(uuid())
+  userId    String
+  agentId   String
+  title     String?
+  startedAt DateTime  @default(now())
+  endedAt   DateTime?
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 
-  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  messages    AIMessage[]
-  executions  AIAgentExecution[]
+  user       User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages   AIMessage[]
+  executions AIAgentExecution[]
 
   @@index([userId])
   @@index([userId, isActive])
@@ -499,36 +530,36 @@ model AIConversation {
 }
 
 model AIMessage {
-  id              String          @id @default(uuid())
-  conversationId  String
-  role            AIMessageRole
-  content         String?
-  toolCalls       Json?
-  toolResults     Json?
-  tokenUsage      Int?            @default(0)
-  createdAt       DateTime        @default(now())
+  id             String        @id @default(uuid())
+  conversationId String
+  role           AIMessageRole
+  content        String?
+  toolCalls      Json?
+  toolResults    Json?
+  tokenUsage     Int?          @default(0)
+  createdAt      DateTime      @default(now())
 
-  conversation    AIConversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  conversation AIConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
 
   @@index([conversationId])
   @@index([conversationId, createdAt])
 }
 
 model AIAgentExecution {
-  id              String                @id @default(uuid())
-  conversationId  String
-  agentId         String
-  model           String
-  status          AIAgentExecutionStatus @default(RUNNING)
-  startedAt       DateTime              @default(now())
-  endedAt         DateTime?
-  durationMs      Int?
-  inputTokens     Int?                  @default(0)
-  outputTokens    Int?                  @default(0)
-  error           String?
+  id             String                 @id @default(uuid())
+  conversationId String
+  agentId        String
+  model          String
+  status         AIAgentExecutionStatus @default(RUNNING)
+  startedAt      DateTime               @default(now())
+  endedAt        DateTime?
+  durationMs     Int?
+  inputTokens    Int?                   @default(0)
+  outputTokens   Int?                   @default(0)
+  error          String?
 
-  conversation    AIConversation         @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  toolExecutions  AIToolExecution[]
+  conversation   AIConversation    @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  toolExecutions AIToolExecution[]
 
   @@index([conversationId])
   @@index([agentId])
@@ -536,19 +567,19 @@ model AIAgentExecution {
 }
 
 model AIToolExecution {
-  id              String              @id @default(uuid())
-  executionId     String
-  toolName        String
-  riskLevel       AIToolRiskLevel
-  status          AIToolExecutionStatus @default(PENDING)
-  input           Json?
-  output          Json?
-  durationMs      Int?
+  id                String                  @id @default(uuid())
+  executionId       String
+  toolName          String
+  riskLevel         AIToolRiskLevel
+  status            AIToolExecutionStatus   @default(PENDING)
+  input             Json?
+  output            Json?
+  durationMs        Int?
   confirmationState AIToolConfirmationState @default(PENDING_CONFIRMATION)
-  createdAt       DateTime            @default(now())
-  confirmedAt     DateTime?
+  createdAt         DateTime                @default(now())
+  confirmedAt       DateTime?
 
-  execution       AIAgentExecution    @relation(fields: [executionId], references: [id], onDelete: Cascade)
+  execution AIAgentExecution @relation(fields: [executionId], references: [id], onDelete: Cascade)
 
   @@index([executionId])
   @@index([toolName])
@@ -602,10 +633,10 @@ model InvestmentAccount {
   createdAt     DateTime                @default(now())
   updatedAt     DateTime                @updatedAt
 
-  user               User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  holdings           Holding[]
-  transactions       InvestmentTransaction[]
-  watchlistItems     WatchlistItem[]
+  user           User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  holdings       Holding[]
+  transactions   InvestmentTransaction[]
+  watchlistItems WatchlistItem[]
 
   @@index([userId])
   @@index([userId, status])
@@ -613,55 +644,55 @@ model InvestmentAccount {
 }
 
 model Asset {
-  id            String     @id @default(uuid())
-  symbol        String
-  name          String
-  assetType     AssetType
-  exchange      String?
-  currency      Currency
-  isin          String?    @unique
-  isActive      Boolean    @default(true)
-  createdAt     DateTime   @default(now())
-  updatedAt     DateTime   @updatedAt
+  id        String    @id @default(uuid())
+  symbol    String
+  name      String
+  assetType AssetType
+  exchange  String?
+  currency  Currency
+  isin      String?   @unique
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 
-  holdings            Holding[]
+  holdings               Holding[]
   investmentTransactions InvestmentTransaction[]
-  watchlistItems      WatchlistItem[]
+  watchlistItems         WatchlistItem[]
 
+  @@unique([symbol, exchange])
   @@index([symbol])
   @@index([assetType])
   @@index([isActive])
-  @@unique([symbol, exchange])
 }
 
 model Holding {
-  id              String   @id @default(uuid())
-  userId          String
-  accountId       String
-  assetId         String
-  quantity        Float
-  averageCost     Float
-  totalCost        Float
-  currentValue    Float
-  unrealizedPL     Float
+  id                     String   @id @default(uuid())
+  userId                 String
+  accountId              String
+  assetId                String
+  quantity               Float
+  averageCost            Float
+  totalCost              Float
+  currentValue           Float
+  unrealizedPL           Float
   unrealizedPLPercentage Float
-  lastUpdated     DateTime @default(now())
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  lastUpdated            DateTime @default(now())
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
 
-  user        User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  account     InvestmentAccount       @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  asset       Asset                   @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  user    User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account InvestmentAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  asset   Asset             @relation(fields: [assetId], references: [id], onDelete: Restrict)
 
+  @@unique([userId, accountId, assetId])
   @@index([userId])
   @@index([userId, accountId])
   @@index([userId, assetId])
   @@index([userId, accountId, assetId])
-  @@unique([userId, accountId, assetId])
 }
 
 model InvestmentTransaction {
-  id              String                   @id @default(uuid())
+  id              String                    @id @default(uuid())
   userId          String
   accountId       String
   assetId         String?
@@ -669,17 +700,17 @@ model InvestmentTransaction {
   quantity        Float?
   price           Float?
   amount          Float
-  fees            Float                    @default(0)
-  currency        Currency                 @default(USD)
+  fees            Float                     @default(0)
+  currency        Currency                  @default(USD)
   transactionDate DateTime
   reference       String?
   notes           String?
-  createdAt       DateTime                 @default(now())
-  updatedAt       DateTime                 @updatedAt
+  createdAt       DateTime                  @default(now())
+  updatedAt       DateTime                  @updatedAt
 
-  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  account   InvestmentAccount  @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  asset     Asset?             @relation(fields: [assetId], references: [id])
+  user    User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account InvestmentAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  asset   Asset?            @relation(fields: [assetId], references: [id])
 
   @@index([userId])
   @@index([userId, accountId])
@@ -696,12 +727,12 @@ model Watchlist {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  items       WatchlistItem[]
+  user  User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items WatchlistItem[]
 
+  @@unique([userId, name])
   @@index([userId])
   @@index([userId, isDefault])
-  @@unique([userId, name])
 }
 
 model WatchlistItem {
@@ -713,54 +744,54 @@ model WatchlistItem {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  watchlist   Watchlist         @relation(fields: [watchlistId], references: [id], onDelete: Cascade)
-  asset       Asset             @relation(fields: [assetId], references: [id], onDelete: Cascade)
-  account     InvestmentAccount? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  watchlist Watchlist          @relation(fields: [watchlistId], references: [id], onDelete: Cascade)
+  asset     Asset              @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  account   InvestmentAccount? @relation(fields: [accountId], references: [id], onDelete: SetNull)
 
+  @@unique([userId, watchlistId, assetId])
   @@index([userId])
   @@index([userId, watchlistId])
   @@index([userId, assetId])
-  @@unique([userId, watchlistId, assetId])
 }
 
 model Beneficiary {
-  id               String                @id @default(uuid())
+  id               String                 @id @default(uuid())
   userId           String
   name             String
   destinationType  PaymentDestinationType
   destinationValue String
   bankCode         String?
   bankName         String?
-  isFavorite       Boolean               @default(false)
-  createdAt        DateTime              @default(now())
-  updatedAt        DateTime              @updatedAt
+  isFavorite       Boolean                @default(false)
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   paymentTemplates PaymentTemplate[]
 
+  @@unique([userId, destinationValue, destinationType])
   @@index([userId])
   @@index([userId, destinationType])
-  @@unique([userId, destinationValue, destinationType])
 }
 
 model PaymentTemplate {
-  id              String                @id @default(uuid())
-  userId          String
-  name            String
-  type            PaymentType
-  amount          Int?
-  sourceAccountId String?
-  destinationType PaymentDestinationType
+  id               String                 @id @default(uuid())
+  userId           String
+  name             String
+  type             PaymentType
+  amount           Int?
+  sourceAccountId  String?
+  destinationType  PaymentDestinationType
   destinationValue String
   beneficiaryId    String?
-  description     String?
-  isActive        Boolean               @default(true)
-  createdAt       DateTime              @default(now())
-  updatedAt       DateTime              @updatedAt
+  description      String?
+  isActive         Boolean                @default(true)
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
 
-  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  beneficiary  Beneficiary?  @relation(fields: [beneficiaryId], references: [id], onDelete: SetNull)
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  beneficiary       Beneficiary?       @relation(fields: [beneficiaryId], references: [id], onDelete: SetNull)
   scheduledPayments ScheduledPayment[]
 
   @@index([userId])
@@ -768,29 +799,29 @@ model PaymentTemplate {
 }
 
 model Payment {
-  id                  String           @id @default(uuid())
-  userId              String
-  type                PaymentType
-  status              PaymentStatus    @default(PENDING)
-  amount              Int
-  currency            Currency         @default(IRT)
-  sourceAccountId     String
-  destinationType     PaymentDestinationType
-  destinationValue    String
-  destinationName     String?
-  description         String?
-  fees                Int              @default(0)
-  reference           String?
-  internalReference   String?          @unique
-  riskLevel           String?          @default("LOW")
-  executedAt          DateTime?
-  completedAt         DateTime?
-  createdAt           DateTime         @default(now())
-  updatedAt           DateTime         @updatedAt
+  id                String                 @id @default(uuid())
+  userId            String
+  type              PaymentType
+  status            PaymentStatus          @default(PENDING)
+  amount            Int
+  currency          Currency               @default(IRT)
+  sourceAccountId   String
+  destinationType   PaymentDestinationType
+  destinationValue  String
+  destinationName   String?
+  description       String?
+  fees              Int                    @default(0)
+  reference         String?
+  internalReference String?                @unique
+  riskLevel         String?                @default("LOW")
+  executedAt        DateTime?
+  completedAt       DateTime?
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
 
-  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  executions  PaymentExecution[]
-  audits      PaymentAudit[]
+  user       User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  executions PaymentExecution[]
+  audits     PaymentAudit[]
 
   @@index([userId])
   @@index([userId, status])
@@ -800,30 +831,30 @@ model Payment {
 }
 
 model ScheduledPayment {
-  id              String               @id @default(uuid())
-  userId          String
-  templateId      String?
-  type            PaymentType
-  amount          Int
-  currency        Currency             @default(IRT)
-  sourceAccountId String
-  destinationType PaymentDestinationType
+  id               String                 @id @default(uuid())
+  userId           String
+  templateId       String?
+  type             PaymentType
+  amount           Int
+  currency         Currency               @default(IRT)
+  sourceAccountId  String
+  destinationType  PaymentDestinationType
   destinationValue String
-  status          ScheduledPaymentStatus @default(ACTIVE)
-  frequency       RecurringFrequency
-  startDate       DateTime
-  endDate         DateTime?
-  nextRunAt       DateTime
-  lastRunAt       DateTime?
-  runCount        Int                  @default(0)
-  maxRuns         Int?
-  description     String?
-  createdAt       DateTime             @default(now())
-  updatedAt       DateTime             @updatedAt
+  status           ScheduledPaymentStatus @default(ACTIVE)
+  frequency        RecurringFrequency
+  startDate        DateTime
+  endDate          DateTime?
+  nextRunAt        DateTime
+  lastRunAt        DateTime?
+  runCount         Int                    @default(0)
+  maxRuns          Int?
+  description      String?
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
 
-  user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  template     PaymentTemplate?   @relation(fields: [templateId], references: [id], onDelete: SetNull)
-  executions   PaymentExecution[]
+  user       User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  template   PaymentTemplate?   @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  executions PaymentExecution[]
 
   @@index([userId])
   @@index([userId, status])
@@ -831,21 +862,21 @@ model ScheduledPayment {
 }
 
 model PaymentExecution {
-  id                  String           @id @default(uuid())
-  userId              String
-  paymentId           String?
-  scheduledPaymentId  String?
-  status              ExecutionStatus  @default(PENDING)
-  attemptNumber       Int              @default(1)
-  errorCode           String?
-  errorMessage        String?
-  externalReference   String?
-  processedAt         DateTime?
-  createdAt           DateTime         @default(now())
+  id                 String          @id @default(uuid())
+  userId             String
+  paymentId          String?
+  scheduledPaymentId String?
+  status             ExecutionStatus @default(PENDING)
+  attemptNumber      Int             @default(1)
+  errorCode          String?
+  errorMessage       String?
+  externalReference  String?
+  processedAt        DateTime?
+  createdAt          DateTime        @default(now())
 
-  user               User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  payment            Payment?          @relation(fields: [paymentId], references: [id], onDelete: Cascade)
-  scheduledPayment   ScheduledPayment? @relation(fields: [scheduledPaymentId], references: [id], onDelete: Cascade)
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  payment          Payment?          @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  scheduledPayment ScheduledPayment? @relation(fields: [scheduledPaymentId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([paymentId])
@@ -871,18 +902,18 @@ model IdempotencyKey {
 }
 
 model PaymentAudit {
-  id              String    @id @default(uuid())
-  paymentId       String
-  userId          String
-  action          String
-  status          String
-  requestId       String?
-  failureReason   String?
-  metadata        Json?
-  createdAt       DateTime  @default(now())
+  id            String   @id @default(uuid())
+  paymentId     String
+  userId        String
+  action        String
+  status        String
+  requestId     String?
+  failureReason String?
+  metadata      Json?
+  createdAt     DateTime @default(now())
 
   payment Payment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
-  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([userId, createdAt])
@@ -944,21 +975,21 @@ enum RepaymentFrequency {
 }
 
 model CreditProfile {
-  id              String        @id @default(uuid())
-  userId          String        @unique
-  internalScore   Int           @default(500)
-  scoreBand       CreditScoreBand @default(FAIR)
-  totalDebt       Int           @default(0)
-  activeLoans     Int           @default(0)
-  repaymentHistory String       @default("GOOD")
-  utilization     Float          @default(0)
-  scoringVersion  String         @default("1.0")
+  id               String          @id @default(uuid())
+  userId           String          @unique
+  internalScore    Int             @default(500)
+  scoreBand        CreditScoreBand @default(FAIR)
+  totalDebt        Int             @default(0)
+  activeLoans      Int             @default(0)
+  repaymentHistory String          @default("GOOD")
+  utilization      Float           @default(0)
+  scoringVersion   String          @default("1.0")
   lastCalculatedAt DateTime?
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
 
-  user             User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  scoreHistory     CreditScoreHistory[]
+  user         User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scoreHistory CreditScoreHistory[]
 
   @@index([userId])
   @@index([internalScore])
@@ -966,17 +997,17 @@ model CreditProfile {
 }
 
 model CreditScoreHistory {
-  id              String           @id @default(uuid())
+  id              String   @id @default(uuid())
   userId          String
   creditProfileId String
   score           Int
   previousScore   Int?
   reason          String?
-  calculatedAt    DateTime         @default(now())
-  createdAt       DateTime         @default(now())
+  calculatedAt    DateTime @default(now())
+  createdAt       DateTime @default(now())
 
-  user     User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  profile  CreditProfile @relation(fields: [creditProfileId], references: [id], onDelete: Cascade)
+  user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  profile CreditProfile @relation(fields: [creditProfileId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([creditProfileId])
@@ -984,25 +1015,25 @@ model CreditScoreHistory {
 }
 
 model LoanProduct {
-  id                String   @id @default(uuid())
-  userId          String?
-  name              String
-  description       String?
-  currency          Currency @default(IRT)
-  minAmount         Int
-  maxAmount         Int
-  interestRate      Float
-  durationMonths    Int
+  id                   String             @id @default(uuid())
+  userId               String?
+  name                 String
+  description          String?
+  currency             Currency           @default(IRT)
+  minAmount            Int
+  maxAmount            Int
+  interestRate         Float
+  durationMonths       Int
   installmentFrequency RepaymentFrequency @default(MONTHLY)
-  status            String   @default("ACTIVE")
-  isActive          Boolean  @default(true)
-  requiredScoreBand CreditScoreBand?
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  status               String             @default("ACTIVE")
+  isActive             Boolean            @default(true)
+  requiredScoreBand    CreditScoreBand?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
 
-  user              User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
-  applications      LoanApplication[]
-  loans             Loan[]
+  user         User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  applications LoanApplication[]
+  loans        Loan[]
 
   @@index([userId])
   @@index([status])
@@ -1010,29 +1041,29 @@ model LoanProduct {
 }
 
 model LoanApplication {
-  id              String                @id @default(uuid())
-  userId          String
-  loanProductId   String
-  requestedAmount Int
-  currency        Currency              @default(IRT)
-  durationMonths  Int
-  purpose         String?
-  status          LoanApplicationStatus @default(DRAFT)
+  id                String                @id @default(uuid())
+  userId            String
+  loanProductId     String
+  requestedAmount   Int
+  currency          Currency              @default(IRT)
+  durationMonths    Int
+  purpose           String?
+  status            LoanApplicationStatus @default(DRAFT)
   eligibilityResult Json?
-  riskLevel       CreditRiskLevel?
-  scoringVersion  String?
-  submittedAt     DateTime?
-  reviewedAt      DateTime?
-  approvedAt      DateTime?
-  rejectedAt      DateTime?
-  rejectionReason String?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  riskLevel         CreditRiskLevel?
+  scoringVersion    String?
+  submittedAt       DateTime?
+  reviewedAt        DateTime?
+  approvedAt        DateTime?
+  rejectedAt        DateTime?
+  rejectionReason   String?
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
 
-  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  loanProduct    LoanProduct @relation(fields: [loanProductId], references: [id])
-  loan           Loan?       @relation("LoanApplicationLoan")
-  loanId         String?
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  loanProduct LoanProduct @relation(fields: [loanProductId], references: [id])
+  loan        Loan?       @relation("LoanApplicationLoan")
+  loanId      String?
 
   @@index([userId])
   @@index([loanProductId])
@@ -1041,26 +1072,26 @@ model LoanApplication {
 }
 
 model Loan {
-  id                 String       @id @default(uuid())
-  userId             String
-  loanApplicationId  String       @unique
-  loanProductId      String
-  principal          Int
-  interestAmount     Int          @default(0)
-  totalPayable       Int
-  remainingBalance   Int
-  currency           Currency     @default(IRT)
-  status             LoanStatus   @default(APPROVED)
-  startDate          DateTime?
-  maturityDate       DateTime?
-  createdAt          DateTime     @default(now())
-  updatedAt          DateTime     @updatedAt
+  id                String     @id @default(uuid())
+  userId            String
+  loanApplicationId String     @unique
+  loanProductId     String
+  principal         Int
+  interestAmount    Int        @default(0)
+  totalPayable      Int
+  remainingBalance  Int
+  currency          Currency   @default(IRT)
+  status            LoanStatus @default(APPROVED)
+  startDate         DateTime?
+  maturityDate      DateTime?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
 
-  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  application     LoanApplication   @relation("LoanApplicationLoan", fields: [loanApplicationId], references: [id])
-  product         LoanProduct       @relation(fields: [loanProductId], references: [id])
-  installments    LoanInstallment[]
-  payments        LoanPayment[]
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  application  LoanApplication   @relation("LoanApplicationLoan", fields: [loanApplicationId], references: [id])
+  product      LoanProduct       @relation(fields: [loanProductId], references: [id])
+  installments LoanInstallment[]
+  payments     LoanPayment[]
 
   @@index([userId])
   @@index([loanApplicationId])
@@ -1069,23 +1100,23 @@ model Loan {
 }
 
 model LoanInstallment {
-  id             String           @id @default(uuid())
-  userId         String
-  loanId         String
+  id                String            @id @default(uuid())
+  userId            String
+  loanId            String
   installmentNumber Int
-  dueDate        DateTime
-  principalAmount Int
-  interestAmount  Int              @default(0)
-  totalAmount     Int
-  paidAmount      Int              @default(0)
-  remainingAmount Int
-  status          InstallmentStatus @default(PENDING)
-  paidAt          DateTime?
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
+  dueDate           DateTime
+  principalAmount   Int
+  interestAmount    Int               @default(0)
+  totalAmount       Int
+  paidAmount        Int               @default(0)
+  remainingAmount   Int
+  status            InstallmentStatus @default(PENDING)
+  paidAt            DateTime?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
 
-  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  loan     Loan           @relation(fields: [loanId], references: [id], onDelete: Cascade)
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  loan     Loan          @relation(fields: [loanId], references: [id], onDelete: Cascade)
   payments LoanPayment[]
 
   @@index([userId])
@@ -1096,22 +1127,22 @@ model LoanInstallment {
 }
 
 model LoanPayment {
-  id              String            @id @default(uuid())
-  userId          String
-  loanId          String
-  installmentId   String?
-  amount          Int
-  currency        Currency          @default(IRT)
-  status          LoanPaymentStatus @default(PENDING)
-  paymentDate     DateTime?
-  reference       String?
-  idempotencyKey  String?
-  createdAt       DateTime          @default(now())
-  updatedAt       DateTime          @updatedAt
+  id             String            @id @default(uuid())
+  userId         String
+  loanId         String
+  installmentId  String?
+  amount         Int
+  currency       Currency          @default(IRT)
+  status         LoanPaymentStatus @default(PENDING)
+  paymentDate    DateTime?
+  reference      String?
+  idempotencyKey String?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
 
-  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  loan         Loan             @relation(fields: [loanId], references: [id], onDelete: Cascade)
-  installment  LoanInstallment? @relation(fields: [installmentId], references: [id], onDelete: SetNull)
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  loan        Loan             @relation(fields: [loanId], references: [id], onDelete: Cascade)
+  installment LoanInstallment? @relation(fields: [installmentId], references: [id], onDelete: SetNull)
 
   @@index([userId])
   @@index([loanId])
@@ -1121,23 +1152,23 @@ model LoanPayment {
 }
 
 model CreditAudit {
-  id              String    @id @default(uuid())
-  userId          String
-  action          String
-  status          String
-  requestId       String?
-  failureReason   String?
-  metadata        Json?
-  createdAt       DateTime  @default(now())
+  id            String   @id @default(uuid())
+  userId        String
+  action        String
+  status        String
+  requestId     String?
+  failureReason String?
+  metadata      Json?
+  createdAt     DateTime @default(now())
 
-  paymentId       String?
-  loanId          String?
+  paymentId         String?
+  loanId            String?
   loanApplicationId String?
-  installmentId   String?
-  creditProfileId String?
-  scoreHistoryId  String?
+  installmentId     String?
+  creditProfileId   String?
+  scoreHistoryId    String?
 
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([userId, createdAt])

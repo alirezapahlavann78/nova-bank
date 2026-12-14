@@ -1,109 +1,34 @@
-import { Alert, View, Text, ScrollView } from "react-native";
-import { useRouter, useLocalSearchParams } from "expo-router";
-import {
-  GlassView,
-  GlassButton,
-  GradientBackground,
-  MoneyText,
-  ScreenState,
-} from "../../components/ui";
+import { Ionicons } from "@expo/vector-icons";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useState } from "react";
+import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { GlassButton, GlassSurface, GradientBackground, ProgressBar, ScreenState } from "../../components/ui";
+import { fontFamily } from "../../components/AppTypography";
 import { useAuth } from "../../hooks/useAuth";
 import { useBudget } from "../../hooks/useBudgets";
-import { deleteBudget } from "../../services/budgets";
-import { useTranslation } from "../../hooks/useTranslation";
+import { allocateBudget, deleteBudget } from "../../services/budgets";
+import { AccountSummary, getAccounts } from "../../services/accounts";
+import { useTheme } from "../../theme";
+import { formatCurrency } from "../../utils/format";
 
 export default function BudgetDetailScreen() {
-  const { t } = useTranslation();
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const { accessToken } = useAuth();
-  const { data: budget, isLoading, error } = useBudget(accessToken || "", id || "");
-  const router = useRouter();
-
-  const handleDelete = () => {
-    Alert.alert(t("common.delete"), "آیا از حذف این بودجه مطمئن هستید؟", [
-      { text: t("common.cancel"), style: "cancel" },
-      {
-        text: t("common.delete"),
-        style: "destructive",
-        onPress: async () => {
-          if (!accessToken || !id) return;
-          try {
-            await deleteBudget(accessToken, id);
-            router.back();
-          } catch {
-            Alert.alert(t("common.error"), "حذف بودجه انجام نشد");
-          }
-        },
-      },
-    ]);
-  };
-
-  if (isLoading) {
-    return (
-      <GradientBackground>
-        <ScreenState state="loading" title={t("common.loading")} />
-      </GradientBackground>
-    );
-  }
-
-  if (error || !budget) {
-    return (
-      <GradientBackground>
-        <ScreenState state="error" title={t("common.error")} />
-      </GradientBackground>
-    );
-  }
-
-  return (
-    <GradientBackground>
-      <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-        <View className="p-6">
-          <GlassView className="p-4 mb-6">
-            <Text className="text-2xl font-bold text-gray-900 text-center">{budget.name}</Text>
-          </GlassView>
-
-          <GlassView className="p-4 mb-3">
-            <Text className="text-gray-600 mb-1">{t("budget.amount")}</Text>
-            <MoneyText>{budget.amount}</MoneyText>
-          </GlassView>
-
-          <GlassView className="p-4 mb-3">
-            <Text className="text-gray-600 mb-1">{t("budget.spent")}</Text>
-            <MoneyText>{budget.spent}</MoneyText>
-          </GlassView>
-
-          <GlassView className="p-4 mb-3">
-            <Text className="text-gray-600 mb-1">{t("budget.remaining")}</Text>
-            <MoneyText>{budget.remaining}</MoneyText>
-          </GlassView>
-
-          <GlassView className="p-4 mb-6">
-            <Text className="text-gray-600 mb-1">{t("budget.amount")} %</Text>
-            <Text
-              className={`text-2xl font-bold ${budget.exceeded ? "text-red-400" : "text-green-400"}`}
-            >
-              {Math.round(budget.percentageUsed)}%
-            </Text>
-          </GlassView>
-
-          <View className="flex-row gap-3">
-            <GlassButton
-              onPress={() => router.push(`/budgets/${id}/edit`)}
-              variant="secondary"
-              className="flex-1"
-            >
-              {t("common.edit")}
-            </GlassButton>
-            <GlassButton
-              onPress={handleDelete}
-              variant="ghost"
-              className="flex-1"
-            >
-              {t("common.delete")}
-            </GlassButton>
-          </View>
-        </View>
-      </ScrollView>
-    </GradientBackground>
-  );
+  const { id } = useLocalSearchParams<{ id?: string }>(); const router = useRouter(); const theme = useTheme(); const insets = useSafeAreaInsets(); const { accessToken } = useAuth();
+  const { data: budget, isLoading, error } = useBudget(accessToken ?? "", id ?? "");
+  const [visible, setVisible] = useState(false); const [direction, setDirection] = useState<"ALLOCATE" | "WITHDRAW">("ALLOCATE"); const [amount, setAmount] = useState(""); const [accounts, setAccounts] = useState<AccountSummary[]>([]); const [accountId, setAccountId] = useState(""); const [saving, setSaving] = useState(false);
+  if (isLoading) return <GradientBackground ambient="objects"><ScreenState state="loading" title="در حال دریافت بودجه..." /></GradientBackground>;
+  if (error || !budget) return <GradientBackground ambient="objects"><ScreenState state="error" title="بودجه دریافت نشد" action="بازگشت" onAction={() => router.back()} /></GradientBackground>;
+  const percent = Math.max(0, Math.min(100, budget.percentageUsed)); const period = budget.period === "MONTHLY" ? "ماهانه" : budget.period === "WEEKLY" ? "هفتگی" : "سالانه";
+  const openAllocation = async (next: "ALLOCATE" | "WITHDRAW") => { setDirection(next); setVisible(true); if (accessToken) { const list = (await getAccounts(accessToken)).filter((item) => item.currency === budget.currency && item.type !== "WALLET"); setAccounts(list); setAccountId(list[0]?.id ?? ""); } };
+  const submit = async () => { const numeric = Number(amount.replace(/[,٬]/g, "")); if (!accessToken || !id || !accountId || !Number.isInteger(numeric) || numeric <= 0) return Alert.alert("اطلاعات ناقص", "حساب و مبلغ معتبر را انتخاب کنید."); setSaving(true); try { await allocateBudget(accessToken, id, { sourceAccountId: accountId, amount: numeric, direction }); setVisible(false); setAmount(""); Alert.alert("انتقال انجام شد", direction === "ALLOCATE" ? "مبلغ از حساب اصلی به بودجه منتقل شد." : "مبلغ از بودجه به حساب اصلی برگشت داده شد."); } catch { Alert.alert("انتقال انجام نشد", "موجودی حساب یا اطلاعات انتقال را بررسی کنید."); } finally { setSaving(false); } };
+  const remove = () => Alert.alert("حذف بودجه", "آیا مطمئن هستید؟", [{ text: "انصراف", style: "cancel" }, { text: "حذف", style: "destructive", onPress: async () => { if (accessToken && id) { await deleteBudget(accessToken, id); router.replace("/budgets"); } } }]);
+  return <GradientBackground ambient="objects"><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.content, { paddingTop: Math.max(28, insets.top + 12), paddingBottom: insets.bottom + 132 }]}>
+    <View style={styles.header}><Pressable onPress={() => router.back()} style={styles.back}><Ionicons name="chevron-forward" size={25} color={theme.textPrimary} /></Pressable><Text style={[styles.headerTitle, { color: theme.tint }]}>جزئیات بودجه</Text><View style={styles.spacer} /></View>
+    <GlassSurface radius="card" intensity={46} style={styles.hero}><View style={styles.heroTop}><View style={[styles.icon, { backgroundColor: `${theme.tint}26` }]}><Ionicons name="pie-chart" size={29} color={theme.tint} /></View><View style={styles.copy}><Text style={[styles.name, { color: theme.textPrimary }]}>{budget.name}</Text><Text style={[styles.subtitle, { color: theme.textSecondary }]}>{period}</Text></View></View><Text style={[styles.amount, { color: theme.textPrimary }]}>{formatCurrency(budget.amount, budget.currency)}</Text><Text style={[styles.unit, { color: theme.textSecondary }]}>سقف بودجه</Text></GlassSurface>
+    <GlassSurface radius="card" intensity={50} style={styles.card}><View style={styles.row}><Text style={[styles.section, { color: theme.textPrimary }]}>مصرف بودجه</Text><Text style={[styles.percent, { color: theme.tint }]}>{Math.round(percent)}٪</Text></View><ProgressBar progress={percent} tone={budget.exceeded ? "negative" : "positive"} /><View style={styles.metrics}><Metric label="هزینه‌شده" value={formatCurrency(budget.spent, budget.currency)} color={theme.textPrimary} /><Metric label="باقی‌مانده" value={formatCurrency(Math.max(0, budget.remaining), budget.currency)} color={theme.success} /></View></GlassSurface>
+    <GlassSurface radius="card" intensity={44} style={styles.card}><Text style={[styles.section, { color: theme.textPrimary }]}>مدیریت مبلغ بودجه</Text><Text style={[styles.hint, { color: theme.textSecondary }]}>مبلغ را از حساب اصلی به کیف داخلی بودجه منتقل کنید یا به حساب برگردانید.</Text><View style={styles.actions}><GlassButton onPress={() => void openAllocation("ALLOCATE")} style={[styles.action, { backgroundColor: theme.tint, borderColor: theme.tint }]}>افزایش تخصیص</GlassButton><GlassButton onPress={() => void openAllocation("WITHDRAW")} variant="secondary" style={styles.action}>برداشت تخصیص</GlassButton></View></GlassSurface>
+    <GlassButton onPress={() => router.push(`/budgets/${id}/edit`)} size="lg" style={[styles.edit, { backgroundColor: theme.tint, borderColor: theme.tint }]}>ویرایش بودجه</GlassButton><Pressable onPress={remove} style={styles.delete}><Ionicons name="trash-outline" size={19} color={theme.danger} /><Text style={[styles.deleteText, { color: theme.danger }]}>حذف بودجه</Text></Pressable>
+  </ScrollView><Modal visible={visible} transparent animationType="slide" onRequestClose={() => setVisible(false)}><View style={styles.modalBackdrop}><View style={styles.modal}><View style={styles.modalHeader}><Text style={[styles.modalTitle, { color: theme.textPrimary }]}>{direction === "ALLOCATE" ? "افزایش تخصیص" : "برداشت تخصیص"}</Text><Pressable onPress={() => setVisible(false)}><Ionicons name="close" size={24} color={theme.textPrimary} /></Pressable></View><Text style={[styles.hint, { color: theme.textSecondary }]}>حساب مبدأ یا مقصد را انتخاب کنید.</Text>{accounts.map((account) => <Pressable key={account.id} onPress={() => setAccountId(account.id)} style={[styles.account, accountId === account.id && { borderColor: theme.tint, backgroundColor: `${theme.tint}18` }]}><Text style={[styles.accountName, { color: theme.textPrimary }]}>{account.name}</Text><Text style={[styles.accountBalance, { color: theme.textSecondary }]}>{formatCurrency(account.balance, account.currency)}</Text></Pressable>)}<TextInput value={amount} onChangeText={setAmount} keyboardType="numeric" placeholder="مبلغ" placeholderTextColor={theme.textMuted} style={[styles.input, { color: theme.textPrimary, borderColor: theme.glassBorder }]} /><GlassButton onPress={submit} loading={saving} disabled={saving} size="lg" style={[styles.edit, { backgroundColor: theme.tint, borderColor: theme.tint }]}>ثبت انتقال</GlassButton></View></View></Modal></GradientBackground>;
 }
+function Metric({ label, value, color }: { label: string; value: string; color: string }) { return <View style={styles.metric}><Text style={styles.metricLabel}>{label}</Text><Text style={[styles.metricValue, { color }]}>{value}</Text></View>; }
+const styles = StyleSheet.create({ content: { paddingHorizontal: 20, gap: 14 }, header: { minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }, back: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center", backgroundColor: "rgba(255,255,255,.42)" }, spacer: { width: 44 }, headerTitle: { fontFamily: fontFamily.extraBold, fontSize: 21 }, hero: { padding: 19 }, heroTop: { flexDirection: "row", alignItems: "center", gap: 12 }, icon: { width: 56, height: 56, borderRadius: 28, justifyContent: "center", alignItems: "center" }, copy: { flex: 1 }, name: { fontFamily: fontFamily.extraBold, fontSize: 21 }, subtitle: { fontFamily: fontFamily.regular, fontSize: 13, marginTop: 5 }, amount: { fontFamily: fontFamily.extraBold, fontSize: 29, marginTop: 18, textAlign: "right" }, unit: { fontFamily: fontFamily.regular, fontSize: 12, textAlign: "right" }, card: { padding: 19 }, row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }, section: { fontFamily: fontFamily.bold, fontSize: 17 }, percent: { fontFamily: fontFamily.extraBold, fontSize: 24 }, metrics: { flexDirection: "row-reverse", gap: 10, marginTop: 18 }, metric: { flex: 1, alignItems: "center" }, metricLabel: { color: "#64748b", fontFamily: fontFamily.regular, fontSize: 12 }, metricValue: { fontFamily: fontFamily.bold, fontSize: 14, marginTop: 5 }, hint: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 21, marginTop: 6 }, actions: { flexDirection: "row-reverse", gap: 9, marginTop: 15 }, action: { flex: 1, paddingHorizontal: 6 }, edit: { minHeight: 56 }, delete: { minHeight: 48, flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 7 }, deleteText: { fontFamily: fontFamily.bold }, modalBackdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(5,10,30,.55)" }, modal: { padding: 22, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: "#f8fbff", gap: 10 }, modalHeader: { flexDirection: "row-reverse", justifyContent: "space-between", alignItems: "center" }, modalTitle: { fontFamily: fontFamily.extraBold, fontSize: 19 }, account: { padding: 13, borderRadius: 15, borderWidth: 1, borderColor: "rgba(100,116,139,.25)", flexDirection: "row-reverse", justifyContent: "space-between" }, accountName: { fontFamily: fontFamily.bold }, accountBalance: { fontFamily: fontFamily.regular, fontSize: 12 }, input: { minHeight: 52, borderWidth: 1, borderRadius: 15, paddingHorizontal: 14, textAlign: "right", fontFamily: fontFamily.regular, backgroundColor: "rgba(255,255,255,.7)" } });

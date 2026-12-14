@@ -3,6 +3,7 @@ import { BudgetsService } from './budgets.service';
 import { CreateBudgetDto } from './dto/create-budget.dto';
 import { UpdateBudgetDto } from './dto/update-budget.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { CreateBudgetAllocationDto } from './dto/create-budget-allocation.dto';
 
 @Controller('budgets')
 @UseGuards(JwtAuthGuard)
@@ -19,6 +20,10 @@ export class BudgetsController {
 
   @Post() async create(@Request() req: any, @Body() dto: CreateBudgetDto) {
     return this.budgetsService.create(req.user.id, dto);
+  }
+
+  @Post(':id/allocations') async allocate(@Request() req: any, @Param('id') id: string, @Body() dto: CreateBudgetAllocationDto) {
+    return this.budgetsService.allocate(id, req.user.id, dto);
   }
 
   @Patch(':id') async update(@Request() req: any, @Param('id') id: string, @Body() dto: UpdateBudgetDto) {

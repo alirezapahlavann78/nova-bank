@@ -1,4 +1,6 @@
 import { Alert, ScrollView, StyleSheet, Text } from "react-native";
+import { View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
@@ -102,7 +104,7 @@ export default function NewLoanApplicationScreen() {
   }
 
   return (
-    <GradientBackground>
+    <GradientBackground ambient="objects">
       <ScrollView
         style={styles.flex}
         contentContainerStyle={styles.content}
@@ -113,6 +115,8 @@ export default function NewLoanApplicationScreen() {
           subtitle={product.name}
           onBack={() => router.back()}
         />
+
+        <View style={styles.loanHero}><View style={styles.loanIcon}><Ionicons name="document-text-outline" size={29} color="#fff" /></View><Text style={styles.loanHeroTitle}>تهیه درخواست مالی</Text><Text style={styles.loanHeroSubtitle}>جزئیات درخواست خود را بررسی و برای اعتبارسنجی ارسال کنید.</Text></View>
 
         <GlassCard style={styles.productCard}>
           <DataList>
@@ -179,5 +183,9 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 48 },
   productCard: { marginBottom: 16 },
+  loanHero: { alignItems: "center", padding: 20, borderRadius: 24, marginBottom: 16, backgroundColor: "rgba(79,70,229,0.42)", borderWidth: 1, borderColor: "rgba(255,255,255,0.58)" },
+  loanIcon: { width: 60, height: 60, borderRadius: 30, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(6,182,212,0.68)", marginBottom: 9 },
+  loanHeroTitle: { color: "#fff", fontFamily: "VazirmatnBold", fontSize: 20 },
+  loanHeroSubtitle: { color: "rgba(255,255,255,0.78)", fontFamily: "Vazirmatn", fontSize: 13, lineHeight: 21, textAlign: "center", marginTop: 5 },
   value: { fontSize: 13.5, fontWeight: "700" },
 });

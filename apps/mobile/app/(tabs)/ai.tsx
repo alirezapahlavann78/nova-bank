@@ -1,164 +1,50 @@
-import { View, Text, Pressable, FlatList, ActivityIndicator, Alert } from 'react-native';
-import { useState, useRef, useEffect } from 'react';
-import { KeyboardAvoidingView, Platform } from 'react-native';
-import { GlassCard, GlassInput, PrimaryButton, GradientBackground } from '../../components/ui';
-import { useTheme } from '../../theme';
-import { useAI } from '../../hooks/useAI';
-import { AIStoreMessage } from '../../types/ai';
+import { Ionicons } from "@expo/vector-icons";
+import { useEffect, useRef, useState } from "react";
+import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { GlassInput, GlassSurface, GradientBackground } from "../../components/ui";
+import { fontFamily } from "../../components/AppTypography";
+import { useAI } from "../../hooks/useAI";
+import { AIStoreMessage } from "../../types/ai";
+import { useTheme } from "../../theme";
+
+type Prompt = { label: string; icon: React.ComponentProps<typeof Ionicons>["name"] };
+const prompts: Prompt[] = [
+  { label: "تحلیل هزینه‌های این ماه", icon: "bar-chart-outline" },
+  { label: "چطور بیشتر پس‌انداز کنم؟", icon: "save-outline" },
+  { label: "وضعیت بودجه‌های من", icon: "wallet-outline" },
+];
+const capabilities: Prompt[] = [
+  { label: "یک برنامه پس‌انداز برایم بساز", icon: "trending-up-outline" },
+  { label: "هزینه‌های غیرضروری را پیدا کن", icon: "search-outline" },
+  { label: "برای رسیدن به هدفم راهکار بده", icon: "flag-outline" },
+];
 
 export default function AIChatScreen() {
-  const [input, setInput] = useState('');
   const theme = useTheme();
-  const { messages, isLoading, sendMessage, confirmAction, startNewConversation } = useAI();
-  const flatListRef = useRef<FlatList>(null);
+  const insets = useSafeAreaInsets();
+  const listRef = useRef<FlatList<AIStoreMessage>>(null);
+  const [input, setInput] = useState("");
+  const { messages, isLoading, error, sendMessage, confirmAction, startNewConversation } = useAI();
 
-  useEffect(() => {
-    flatListRef.current?.scrollToEnd({ animated: true });
-  }, [messages]);
+  useEffect(() => { if (messages.length) setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 40); }, [messages.length]);
+  const send = (value = input) => { const text = value.trim(); if (!text || isLoading) return; setInput(""); void sendMessage(text); };
+  const confirm = (id: string, message?: string) => Alert.alert("تأیید عملیات", message ?? "آیا این عملیات را تأیید می‌کنید؟", [{ text: "لغو", style: "cancel", onPress: () => void confirmAction(id, false) }, { text: "تأیید", onPress: () => void confirmAction(id, true) }]);
+  const renderMessage = ({ item }: { item: AIStoreMessage }) => <View style={[styles.messageRow, item.role === "user" ? styles.userRow : styles.assistantRow]}>{item.role !== "user" && <View style={[styles.messageAvatar, { backgroundColor: theme.tint }]}><Ionicons name="sparkles" size={17} color="#fff" /></View>}<GlassSurface radius="card" intensity={item.role === "user" ? 35 : 45} style={[styles.messageCard, item.role === "user" ? { backgroundColor: `${theme.tint}dd` } : { backgroundColor: "rgba(255,255,255,.55)" }]}><Text style={[styles.messageText, { color: item.role === "user" ? "#fff" : theme.textPrimary }]}>{item.content}</Text>{item.toolExecutions.length ? <View style={styles.toolList}>{item.toolExecutions.map((tool, index) => <Text key={`${tool.toolName}-${index}`} style={[styles.toolText, { color: tool.success ? theme.success : theme.danger }]}>{tool.success ? "✓" : "×"} {tool.toolName}</Text>)}</View> : null}{item.pendingConfirmations.map((confirmation) => <View key={confirmation.id} style={styles.confirmBox}><Text style={[styles.confirmText, { color: theme.textSecondary }]}>{confirmation.message ?? `لطفاً ${confirmation.toolName} را تأیید کنید.`}</Text><View style={styles.confirmActions}><Pressable onPress={() => confirm(confirmation.id, confirmation.message)} style={[styles.confirmButton, { backgroundColor: theme.success }]}><Text style={styles.confirmButtonText}>تأیید</Text></Pressable><Pressable onPress={() => void confirmAction(confirmation.id, false)} style={[styles.confirmButton, { backgroundColor: theme.danger }]}><Text style={styles.confirmButtonText}>لغو</Text></Pressable></View></View>)}</GlassSurface></View>;
 
-  const handleSend = () => {
-    if (!input.trim() || isLoading) return;
-    const message = input.trim();
-    setInput('');
-    sendMessage(message);
-  };
+  const emptyState = <ScrollView style={styles.emptyScroll} contentContainerStyle={[styles.emptyContent, { paddingBottom: 20 }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+    <GlassSurface radius="card" intensity={48} style={styles.hero}><View style={[styles.heroBot, { backgroundColor: `${theme.tint}28`, borderColor: `${theme.tint}55` }]}><Ionicons name="happy-outline" size={43} color={theme.tint} /></View><Text style={[styles.heroTitle, { color: theme.textPrimary }]}>در مدیریت مالی کمکت می‌کنم</Text><Text style={[styles.heroText, { color: theme.textSecondary }]}>هزینه‌ها را تحلیل کن، برای پس‌انداز برنامه بگیر و وضعیت بودجه‌هایت را بهتر بفهم.</Text></GlassSurface>
+    <View style={styles.promptGrid}>{prompts.map((prompt) => <Pressable key={prompt.label} onPress={() => setInput(prompt.label)} style={[styles.prompt, { borderColor: theme.glassBorder }]}><Ionicons name={prompt.icon} size={21} color={theme.tint} /><Text style={[styles.promptText, { color: theme.textPrimary }]}>{prompt.label}</Text><Ionicons name="chevron-back" size={16} color={theme.textSecondary} /></Pressable>)}</View>
+    <GlassSurface radius="card" intensity={42} style={styles.capabilityCard}><View style={styles.capabilityHeader}><View style={[styles.capabilityIcon, { backgroundColor: `${theme.tint}20` }]}><Ionicons name="sparkles-outline" size={20} color={theme.tint} /></View><View style={styles.capabilityCopy}><Text style={[styles.capabilityTitle, { color: theme.textPrimary }]}>قابلیت‌های هوشمند</Text><Text style={[styles.capabilitySubtitle, { color: theme.textSecondary }]}>یک موضوع را انتخاب کن تا گفتگو سریع‌تر شروع شود</Text></View></View><View style={styles.capabilityGrid}>{capabilities.map((item) => <Pressable key={item.label} onPress={() => setInput(item.label)} style={[styles.capabilityItem, { backgroundColor: `${theme.tint}12`, borderColor: theme.glassBorder }]}><Ionicons name={item.icon} size={18} color={theme.tint} /><Text style={[styles.capabilityText, { color: theme.textPrimary }]}>{item.label}</Text></Pressable>)}</View></GlassSurface>
+  </ScrollView>;
 
-  const handleConfirm = (toolCallId: string, message?: string) => {
-    Alert.alert('تایید عملیات', message || 'آیا مطمئن هستید؟', [
-      { text: 'لغو', onPress: () => confirmAction(toolCallId, false), style: 'cancel' },
-      { text: 'تایید', onPress: () => confirmAction(toolCallId, true), style: 'default' },
-    ]);
-  };
-
-  const renderMessage = ({ item }: { item: AIStoreMessage }) => (
-    <View style={{ marginBottom: 16, alignSelf: item.role === 'user' ? 'flex-end' : 'flex-start' }}>
-      <GlassCard style={{ maxWidth: '85%', padding: 12 }}>
-        {item.content ? (
-          <Text
-            style={{
-              color: item.role === 'user' ? '#fff' : '#1e293b',
-              writingDirection: 'rtl',
-              textAlign: 'right',
-            }}
-          >
-            {item.content}
-          </Text>
-        ) : null}
-
-        {item.toolExecutions.length > 0 ? (
-          <View style={{ marginTop: 8, gap: 4 }}>
-            {item.toolExecutions.map((exec, i) => (
-              <View key={i} style={{ backgroundColor: 'rgba(255,255,255,0.5)', borderRadius: 8, padding: 8 }}>
-                <Text style={{ fontSize: 12, writingDirection: 'ltr', textAlign: 'left' }}>
-                  {exec.toolName}: {exec.success ? '✓' : '✗'}
-                </Text>
-              </View>
-            ))}
-          </View>
-        ) : null}
-
-        {item.pendingConfirmations.length > 0 ? (
-          <View style={{ marginTop: 8, gap: 8 }}>
-            {item.pendingConfirmations.map((conf) => (
-              <View key={conf.id} style={{ gap: 4 }}>
-                <Text
-                  style={{
-                    fontSize: 12,
-                    color: '#475569',
-                    writingDirection: 'rtl',
-                    textAlign: 'right',
-                  }}
-                >
-                  {conf.message || `لطفاً ${conf.toolName} را تایید کنید`}
-                </Text>
-                <View style={{ flexDirection: 'row', gap: 8 }}>
-                  <Pressable
-                    onPress={() => handleConfirm(conf.id, conf.message)}
-                    style={{
-                      backgroundColor: '#22c55e',
-                      borderRadius: 8,
-                      paddingHorizontal: 12,
-                      paddingVertical: 6,
-                      flex: 1,
-                    }}
-                  >
-                    <Text style={{ color: '#fff', fontSize: 12, textAlign: 'center' }}>تایید</Text>
-                  </Pressable>
-                  <Pressable
-                    onPress={() => confirmAction(conf.id, false)}
-                    style={{
-                      backgroundColor: '#ef4444',
-                      borderRadius: 8,
-                      paddingHorizontal: 12,
-                      paddingVertical: 6,
-                      flex: 1,
-                    }}
-                  >
-                    <Text style={{ color: '#fff', fontSize: 12, textAlign: 'center' }}>لغو</Text>
-                  </Pressable>
-                </View>
-              </View>
-            ))}
-          </View>
-        ) : null}
-      </GlassCard>
-    </View>
-  );
-
-  return (
-    <GradientBackground>
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 0}
-      >
-        <View style={{ flex: 1 }}>
-          <GlassCard style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, borderBottomLeftRadius: 16, borderBottomRightRadius: 16 }}>
-            <Text style={{ fontSize: 20, fontWeight: '700', color: '#1e293b', writingDirection: 'rtl' }}>
-              دستیار هوش مصنوعی نوابانک
-            </Text>
-            <Pressable
-              onPress={startNewConversation}
-              style={{ backgroundColor: 'rgba(255,255,255,0.3)', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6 }}
-            >
-              <Text style={{ fontSize: 14, color: '#334155' }}>گفتگو جدید</Text>
-            </Pressable>
-          </GlassCard>
-
-          <FlatList
-            ref={flatListRef}
-            data={messages}
-            renderItem={renderMessage}
-            keyExtractor={(item) => item.id}
-            contentContainerStyle={{ padding: 16 }}
-            inverted
-            style={{ flex: 1 }}
-          />
-
-          {isLoading ? (
-            <View style={{ alignItems: 'center', paddingVertical: 8 }}>
-              <ActivityIndicator size="small" color={theme.tint} />
-            </View>
-          ) : null}
-
-          <GlassCard style={{ flexDirection: 'row', padding: 16, borderTopLeftRadius: 16, borderTopRightRadius: 16, marginBottom: Platform.OS === 'ios' ? 0 : 0 }}>
-            <GlassInput
-              placeholder="پرسش خود را وارد کنید..."
-              value={input}
-              onChangeText={setInput}
-              style={{ flex: 1, marginLeft: 8 }}
-              onSubmitEditing={handleSend}
-              editable={!isLoading}
-            />
-            <PrimaryButton
-              label="ارسال"
-              onPress={handleSend}
-              disabled={!input.trim() || isLoading}
-              style={{ marginLeft: 8, height: 52, borderRadius: 14 }}
-            />
-          </GlassCard>
-        </View>
-      </KeyboardAvoidingView>
-    </GradientBackground>
-  );
+  return <GradientBackground ambient="objects"><KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={Platform.OS === "ios" ? 78 : 0}><View style={[styles.page, { paddingTop: insets.top + 10 }]}>
+    <View style={styles.header}><View style={styles.identity}><View style={[styles.avatar, { backgroundColor: theme.tint }]}><Ionicons name="sparkles" size={29} color="#fff" /></View><View><Text style={[styles.title, { color: theme.textPrimary }]}>دستیار هوش مالی</Text><View style={styles.online}><View style={styles.onlineDot} /><Text style={[styles.onlineText, { color: theme.textSecondary }]}>آنلاین</Text></View></View></View><View style={styles.headerActions}><Pressable accessibilityLabel="گفتگوی جدید" onPress={startNewConversation} style={styles.iconButton}><Ionicons name="refresh-outline" size={20} color={theme.textPrimary} /></Pressable><Pressable accessibilityLabel="پاک کردن گفتگو" onPress={() => Alert.alert("گفتگوی جدید", "پیام‌های فعلی پاک شوند؟", [{ text: "انصراف", style: "cancel" }, { text: "پاک کردن", onPress: startNewConversation }])} style={styles.iconButton}><Ionicons name="trash-outline" size={19} color={theme.textPrimary} /></Pressable></View></View>
+    {messages.length === 0 ? emptyState : <><GlassSurface radius="card" intensity={38} style={styles.sessionCard}><View style={[styles.sessionIcon, { backgroundColor: `${theme.tint}20` }]}><Ionicons name="analytics-outline" size={20} color={theme.tint} /></View><View style={styles.sessionCopy}><Text style={[styles.sessionTitle, { color: theme.textPrimary }]}>وضعیت گفتگوی مالی</Text><Text style={[styles.sessionText, { color: theme.textSecondary }]}>{messages.length} پیام ثبت شده · {isLoading ? "در حال تحلیل" : "آماده پاسخ‌گویی"}</Text></View><Pressable onPress={startNewConversation} accessibilityLabel="شروع گفتگوی تازه"><Ionicons name="add-circle-outline" size={25} color={theme.tint} /></Pressable></GlassSurface><FlatList ref={listRef} data={messages} renderItem={renderMessage} keyExtractor={(item) => item.id} style={styles.messages} contentContainerStyle={[styles.messageContent, { paddingBottom: 20 }]} showsVerticalScrollIndicator={false} /> </>}
+    {error ? <View style={[styles.error, { backgroundColor: `${theme.danger}18` }]}><Ionicons name="warning-outline" size={18} color={theme.danger} /><Text style={[styles.errorText, { color: theme.danger }]}>ارتباط با دستیار انجام نشد. دوباره تلاش کنید.</Text></View> : null}{isLoading ? <View style={styles.loading}><ActivityIndicator size="small" color={theme.tint} /><Text style={[styles.loadingText, { color: theme.textSecondary }]}>در حال تحلیل اطلاعات مالی...</Text></View> : null}<GlassSurface radius="card" intensity={52} style={[styles.composer, { marginBottom: Math.max(76, insets.bottom + 76) }]}><GlassInput value={input} onChangeText={setInput} placeholder="سؤال مالی خود را بنویسید..." editable={!isLoading} onSubmitEditing={() => send()} style={styles.input} /><Pressable accessibilityRole="button" accessibilityLabel="ارسال پیام" onPress={() => send()} disabled={!input.trim() || isLoading} style={[styles.send, { backgroundColor: theme.tint, opacity: input.trim() && !isLoading ? 1 : .5 }]}><Ionicons name="send" size={21} color="#fff" /></Pressable></GlassSurface>
+  </View></KeyboardAvoidingView></GradientBackground>;
 }
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 }, page: { flex: 1, paddingHorizontal: 16 }, header: { flexDirection: "row-reverse", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }, identity: { flexDirection: "row-reverse", alignItems: "center", gap: 10 }, avatar: { width: 58, height: 58, borderRadius: 29, justifyContent: "center", alignItems: "center" }, title: { fontFamily: fontFamily.extraBold, fontSize: 19, textAlign: "right" }, online: { flexDirection: "row-reverse", alignItems: "center", gap: 5, marginTop: 4 }, onlineDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: "#10b981" }, onlineText: { fontFamily: fontFamily.regular, fontSize: 12 }, headerActions: { flexDirection: "row", gap: 7 }, iconButton: { width: 42, height: 42, borderRadius: 21, justifyContent: "center", alignItems: "center", backgroundColor: "rgba(255,255,255,.42)", borderWidth: 1, borderColor: "rgba(255,255,255,.65)" }, emptyScroll: { flex: 1 }, emptyContent: { paddingBottom: 12 }, hero: { width: "100%", minHeight: 236, paddingVertical: 26, paddingHorizontal: 22, alignItems: "center", justifyContent: "center" }, heroBot: { width: 82, height: 82, borderRadius: 41, justifyContent: "center", alignItems: "center", marginBottom: 13, borderWidth: 1 }, heroTitle: { fontFamily: fontFamily.extraBold, fontSize: 22, lineHeight: 32, textAlign: "center" }, heroText: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 23, textAlign: "center", marginTop: 8, maxWidth: 340 }, promptGrid: { gap: 9, marginTop: 12 }, prompt: { minHeight: 54, borderRadius: 17, borderWidth: 1, backgroundColor: "rgba(255,255,255,.38)", flexDirection: "row-reverse", alignItems: "center", paddingHorizontal: 16, gap: 10 }, promptText: { flex: 1, fontFamily: fontFamily.bold, fontSize: 13, textAlign: "right" }, capabilityCard: { marginTop: 12, padding: 15, minHeight: 185 }, capabilityHeader: { flexDirection: "row-reverse", alignItems: "center", gap: 10 }, capabilityIcon: { width: 40, height: 40, borderRadius: 20, justifyContent: "center", alignItems: "center" }, capabilityCopy: { flex: 1 }, capabilityTitle: { fontFamily: fontFamily.extraBold, fontSize: 15, textAlign: "right" }, capabilitySubtitle: { fontFamily: fontFamily.regular, fontSize: 11, textAlign: "right", marginTop: 3 }, capabilityGrid: { gap: 8, marginTop: 12 }, capabilityItem: { minHeight: 43, borderRadius: 13, borderWidth: 1, flexDirection: "row-reverse", alignItems: "center", gap: 8, paddingHorizontal: 12 }, capabilityText: { flex: 1, fontFamily: fontFamily.bold, fontSize: 12, textAlign: "right" }, sessionCard: { minHeight: 66, padding: 12, flexDirection: "row-reverse", alignItems: "center", gap: 10 }, sessionIcon: { width: 40, height: 40, borderRadius: 20, justifyContent: "center", alignItems: "center" }, sessionCopy: { flex: 1 }, sessionTitle: { fontFamily: fontFamily.extraBold, fontSize: 14, textAlign: "right" }, sessionText: { fontFamily: fontFamily.regular, fontSize: 11, textAlign: "right", marginTop: 3 }, messages: { flex: 1, marginTop: 8 }, messageContent: { paddingVertical: 10, gap: 12 }, messageRow: { flexDirection: "row", alignItems: "flex-end", gap: 7 }, userRow: { justifyContent: "flex-end" }, assistantRow: { justifyContent: "flex-start" }, messageAvatar: { width: 30, height: 30, borderRadius: 15, justifyContent: "center", alignItems: "center" }, messageCard: { maxWidth: "84%", padding: 14 }, messageText: { fontFamily: fontFamily.regular, fontSize: 15, lineHeight: 24, textAlign: "right", writingDirection: "rtl" }, toolList: { marginTop: 8, gap: 4 }, toolText: { fontFamily: fontFamily.regular, fontSize: 11, textAlign: "left" }, confirmBox: { marginTop: 10, gap: 8 }, confirmText: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 19, textAlign: "right" }, confirmActions: { flexDirection: "row-reverse", gap: 7 }, confirmButton: { flex: 1, minHeight: 38, borderRadius: 11, justifyContent: "center", alignItems: "center" }, confirmButtonText: { color: "#fff", fontFamily: fontFamily.bold, fontSize: 12 }, error: { minHeight: 42, borderRadius: 14, flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 7, marginTop: 10 }, errorText: { fontFamily: fontFamily.regular, fontSize: 12 }, loading: { flexDirection: "row-reverse", justifyContent: "center", alignItems: "center", gap: 7, paddingVertical: 6 }, loadingText: { fontFamily: fontFamily.regular, fontSize: 12 }, composer: { flexDirection: "row-reverse", alignItems: "center", padding: 8, borderRadius: 27 }, input: { flex: 1, minHeight: 48 }, send: { width: 48, height: 48, borderRadius: 24, justifyContent: "center", alignItems: "center" },
+});

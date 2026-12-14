@@ -1,178 +1,44 @@
-import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback } from "react";
-import {
-  DataList,
-  DataRow,
-  GlassListCard,
-  GradientBackground,
-  MoneyText,
-  ProgressBar,
-  ScreenHeader,
-  ScreenState,
-  StatusPill,
-} from "../../components/ui";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { GlassSurface, GradientBackground, ProgressBar, ScreenState } from "../../components/ui";
+import { fontFamily } from "../../components/AppTypography";
 import { useAuth } from "../../hooks/useAuth";
 import { useBudgets } from "../../hooks/useBudgets";
-import { useTheme, accent } from "../../theme";
-import { useTranslation } from "../../hooks/useTranslation";
+import { useTheme } from "../../theme";
 import { formatCurrency } from "../../utils/format";
 
 export default function BudgetsScreen() {
-  const { t } = useTranslation();
-  const { accessToken } = useAuth();
-  const { data: budgets, isLoading, error, refetch } = useBudgets(accessToken || "");
   const router = useRouter();
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
+  const { accessToken } = useAuth();
+  const { data: budgets, isLoading, error, refetch } = useBudgets(accessToken ?? "");
+  useFocusEffect(useCallback(() => { void refetch(); }, [refetch]));
 
-  useFocusEffect(
-    useCallback(() => {
-      void refetch();
-    }, [refetch]),
-  );
+  if (isLoading) return <GradientBackground ambient="objects"><ScreenState state="loading" title="در حال دریافت بودجه‌ها..." /></GradientBackground>;
+  if (error) return <GradientBackground ambient="objects"><ScreenState state="error" title="بودجه‌ها دریافت نشدند" action="تلاش دوباره" onAction={() => void refetch()} /></GradientBackground>;
 
-  if (isLoading) {
-    return (
-      <GradientBackground>
-        <ScreenState state="loading" title={t("common.loading")} />
-      </GradientBackground>
-    );
-  }
-
-  if (error) {
-    return (
-      <GradientBackground>
-        <ScreenState state="error" title={t("common.error")} />
-      </GradientBackground>
-    );
-  }
+  const total = budgets.reduce((sum, item) => sum + item.amount, 0);
+  const spent = budgets.reduce((sum, item) => sum + item.spent, 0);
+  const totalPercent = total > 0 ? Math.min(100, (spent / total) * 100) : 0;
 
   return (
-    <GradientBackground>
-      <FlatList
-        data={budgets}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-        ListHeaderComponent={
-          <ScreenHeader
-            title={t("budget.budget")}
-            subtitle={`${budgets.length} بودجه فعال`}
-            onBack={() => router.back()}
-          />
-        }
-        ListEmptyComponent={
-          <ScreenState
-            state="empty"
-            message="هنوز بودجه‌ای ثبت نشده است"
-            action={t("common.save")}
-            onAction={() => router.push("/budgets/new")}
-          />
-        }
-        renderItem={({ item }) => {
-          const progress = Math.round(item.percentageUsed);
-
-          return (
-            <Pressable onPress={() => router.push(`/budgets/${item.id}`)}>
-              <GlassListCard level={2}>
-                <View style={styles.cardHeader}>
-                  <View style={styles.titleWrap}>
-                    <Text style={[styles.title, { color: theme.textPrimary }]}>{item.name}</Text>
-                    {item.category ? (
-                      <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-                        {item.category.name}
-                      </Text>
-                    ) : null}
-                  </View>
-                  <StatusPill
-                    label={item.exceeded ? t("budget.exceeded") : `${progress}%`}
-                    tone={item.exceeded ? "negative" : progress >= 80 ? "warning" : "positive"}
-                  />
-                </View>
-
-                <ProgressBar
-                  progress={progress}
-                  tone={item.exceeded ? "negative" : progress >= 80 ? "default" : "positive"}
-                />
-
-                <DataList style={styles.cardData}>
-                  <DataRow
-                    label={t("budget.spent")}
-                    value={
-                      <MoneyText
-                        size="sm"
-                        tone={item.exceeded ? "negative" : "default"}
-                      >
-                        {formatCurrency(item.spent, item.currency)}
-                      </MoneyText>
-                    }
-                  />
-                  <DataRow
-                    label="باقیمانده"
-                    value={
-                      <MoneyText
-                        size="sm"
-                        tone={item.remaining < 0 ? "negative" : "positive"}
-                      >
-                        {formatCurrency(item.remaining, item.currency)}
-                      </MoneyText>
-                    }
-                  />
-                  <DataRow
-                    label={t("budget.amount")}
-                    value={
-                      <MoneyText size="sm">
-                        {formatCurrency(item.amount, item.currency)}
-                      </MoneyText>
-                    }
-                  />
-                </DataList>
-              </GlassListCard>
-            </Pressable>
-          );
-        }}
-      />
-
-      <Pressable
-        onPress={() => router.push("/budgets/new")}
-        style={({ pressed }) => [
-          styles.fab,
-          { backgroundColor: accent[500], opacity: pressed ? 0.86 : 1 },
-        ]}
-      >
-        <Ionicons name="add" size={28} color="#ffffff" />
-      </Pressable>
+    <GradientBackground ambient="objects">
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.content, { paddingTop: Math.max(28, insets.top + 12), paddingBottom: insets.bottom + 132 }]}>
+        <View style={styles.header}><Pressable accessibilityRole="button" accessibilityLabel="بازگشت" onPress={() => router.back()} style={styles.back}><Ionicons name="chevron-forward" size={25} color={theme.textPrimary} /></Pressable><Text style={[styles.title, { color: theme.tint }]}>بودجه‌بندی</Text><View style={styles.spacer} /></View>
+        <View style={styles.intro}><View style={[styles.icon, { backgroundColor: `${theme.tint}26` }]}><Ionicons name="pie-chart" size={30} color={theme.tint} /></View><Text style={[styles.introTitle, { color: theme.textPrimary }]}>کنترل هزینه‌ها با بودجه</Text><Text style={[styles.introText, { color: theme.textSecondary }]}>برای هر دوره سقف هزینه مشخص کن و همیشه از وضعیت خرج‌کردت باخبر باش.</Text></View>
+        <GlassSurface radius="card" intensity={48} style={styles.summary}><View style={styles.summaryHeader}><Text style={[styles.summaryTitle, { color: theme.textPrimary }]}>وضعیت این دوره</Text><Text style={[styles.summaryPercent, { color: totalPercent >= 80 ? theme.warning : theme.tint }]}>{Math.round(totalPercent)}٪</Text></View><ProgressBar progress={totalPercent} tone={totalPercent >= 100 ? "negative" : totalPercent >= 80 ? "default" : "positive"} /><View style={styles.summaryRow}><Metric label="مصرف‌شده" value={formatCurrency(spent, "IRT")} /><Metric label="سقف کل" value={formatCurrency(total, "IRT")} /><Metric label="باقی‌مانده" value={formatCurrency(Math.max(0, total - spent), "IRT")} /></View></GlassSurface>
+        <View style={styles.sectionHeader}><Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>بودجه‌های فعال</Text><Text style={[styles.count, { color: theme.textSecondary }]}>{budgets.length} مورد</Text></View>
+        {budgets.length === 0 ? <GlassSurface radius="card" style={styles.empty}><Ionicons name="pie-chart-outline" size={34} color={theme.tint} /><Text style={[styles.emptyTitle, { color: theme.textPrimary }]}>هنوز بودجه‌ای نساخته‌ای</Text><Text style={[styles.emptyText, { color: theme.textSecondary }]}>با ساخت اولین بودجه، هزینه‌های خودت را منظم‌تر مدیریت کن.</Text><Pressable onPress={() => router.push("/budgets/new")} style={[styles.createButton, { backgroundColor: theme.tint }]}><Ionicons name="add" size={21} color="#fff" /><Text style={styles.createText}>ساخت بودجه</Text></Pressable></GlassSurface> : budgets.map((item) => { const percent = Math.max(0, item.percentageUsed); const tone = item.exceeded ? "negative" : percent >= 80 ? "default" : "positive"; return <Pressable key={item.id} onPress={() => router.push(`/budgets/${item.id}`)}><GlassSurface radius="card" intensity={44} style={styles.card}><View style={styles.cardHeader}><View style={[styles.smallIcon, { backgroundColor: item.exceeded ? `${theme.danger}22` : `${theme.tint}22` }]}><Ionicons name="wallet-outline" size={22} color={item.exceeded ? theme.danger : theme.tint} /></View><View style={styles.cardCopy}><Text style={[styles.cardTitle, { color: theme.textPrimary }]}>{item.name}</Text><Text style={[styles.cardSubtitle, { color: theme.textSecondary }]}>{item.period === "MONTHLY" ? "ماهانه" : item.period === "WEEKLY" ? "هفتگی" : "سالانه"}{item.category ? ` · ${item.category.name}` : ""}</Text></View><Text style={[styles.cardPercent, { color: item.exceeded ? theme.danger : theme.tint }]}>{Math.round(percent)}٪</Text></View><ProgressBar progress={percent} tone={tone} /><View style={styles.cardAmounts}><Text style={[styles.amount, { color: theme.textPrimary }]}>{formatCurrency(item.spent, item.currency)}</Text><Text style={[styles.remaining, { color: item.remaining < 0 ? theme.danger : theme.success }]}>مانده {formatCurrency(Math.max(0, item.remaining), item.currency)}</Text></View></GlassSurface></Pressable>; })}
+      </ScrollView>
+      <Pressable accessibilityRole="button" accessibilityLabel="ساخت بودجه جدید" onPress={() => router.push("/budgets/new")} style={[styles.fab, { backgroundColor: theme.tint }]}><Ionicons name="add" size={30} color="#fff" /></Pressable>
     </GradientBackground>
   );
 }
 
-const styles = StyleSheet.create({
-  content: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 104, gap: 12 },
-  cardHeader: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    justifyContent: "space-between",
-    gap: 12,
-    marginBottom: 14,
-  },
-  titleWrap: { flex: 1, gap: 3 },
-  title: { fontSize: 17, fontWeight: "800" },
-  subtitle: { fontSize: 13 },
-  cardData: { marginTop: 14 },
-  fab: {
-    position: "absolute",
-    bottom: 28,
-    right: 24,
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    alignItems: "center",
-    justifyContent: "center",
-    elevation: 8,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.25,
-    shadowRadius: 12,
-  },
-});
+function Metric({ label, value }: { label: string; value: string }) { return <View style={styles.metric}><Text style={styles.metricLabel}>{label}</Text><Text style={styles.metricValue}>{value}</Text></View>; }
+
+const styles = StyleSheet.create({ content: { paddingHorizontal: 20, gap: 14 }, header: { minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }, back: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.42)", borderWidth: 1, borderColor: "rgba(255,255,255,0.65)" }, spacer: { width: 44 }, title: { fontFamily: fontFamily.extraBold, fontSize: 21 }, intro: { alignItems: "center", paddingVertical: 8 }, icon: { width: 64, height: 64, borderRadius: 32, alignItems: "center", justifyContent: "center", marginBottom: 10 }, introTitle: { fontFamily: fontFamily.extraBold, fontSize: 23 }, introText: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 21, textAlign: "center", marginTop: 5 }, summary: { padding: 18 }, summaryHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }, summaryTitle: { fontFamily: fontFamily.bold, fontSize: 17 }, summaryPercent: { fontFamily: fontFamily.extraBold, fontSize: 24 }, summaryRow: { flexDirection: "row-reverse", marginTop: 18, gap: 8 }, metric: { flex: 1, alignItems: "center" }, metricLabel: { color: "rgba(15,38,82,0.62)", fontFamily: fontFamily.regular, fontSize: 12 }, metricValue: { color: "#0b1020", fontFamily: fontFamily.bold, fontSize: 14, marginTop: 5 }, sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 3 }, sectionTitle: { fontFamily: fontFamily.bold, fontSize: 19 }, count: { fontFamily: fontFamily.regular, fontSize: 13 }, card: { padding: 17 }, cardHeader: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 13 }, smallIcon: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center" }, cardCopy: { flex: 1 }, cardTitle: { fontFamily: fontFamily.bold, fontSize: 17 }, cardSubtitle: { fontFamily: fontFamily.regular, fontSize: 12, marginTop: 4 }, cardPercent: { fontFamily: fontFamily.extraBold, fontSize: 17 }, cardAmounts: { flexDirection: "row-reverse", justifyContent: "space-between", marginTop: 10 }, amount: { fontFamily: fontFamily.bold, fontSize: 15 }, remaining: { fontFamily: fontFamily.regular, fontSize: 12 }, empty: { padding: 24, alignItems: "center" }, emptyTitle: { fontFamily: fontFamily.bold, fontSize: 18, marginTop: 10 }, emptyText: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 21, textAlign: "center", marginTop: 5 }, createButton: { minHeight: 50, borderRadius: 16, paddingHorizontal: 22, flexDirection: "row", alignItems: "center", gap: 7, marginTop: 16 }, createText: { color: "#fff", fontFamily: fontFamily.bold, fontSize: 14 }, fab: { position: "absolute", right: 24, bottom: 28, width: 58, height: 58, borderRadius: 29, alignItems: "center", justifyContent: "center", elevation: 8 }, });

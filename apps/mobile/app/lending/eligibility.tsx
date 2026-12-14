@@ -1,149 +1,30 @@
-import { View, Text, ScrollView, Alert } from 'react-native';
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import {
-  GradientBackground,
-  GlassCard,
-  PrimaryButton,
-  GlassInput,
-  BackButton,
-} from '../../components/ui';
-import { useAuth } from '../../hooks/useAuth';
-import { checkEligibility } from '../../services/lending';
-import { fa } from '../../localization';
-import { formatCurrency } from '../../utils/format';
+import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
+import { useState } from "react";
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { GlassInput, GlassSurface, GradientBackground, PrimaryButton } from "../../components/ui";
+import { fontFamily } from "../../components/AppTypography";
+import { useAuth } from "../../hooks/useAuth";
+import { checkEligibility } from "../../services/lending";
+import { fa } from "../../localization";
+import { formatCurrency } from "../../utils/format";
+import { useTheme } from "../../theme";
 
 export default function EligibilityCheckScreen() {
-  const { accessToken } = useAuth();
-  const router = useRouter();
-  const [amount, setAmount] = useState('');
-  const [duration, setDuration] = useState('12');
-  const [isLoading, setIsLoading] = useState(false);
-  const [result, setResult] = useState<any>(null);
-
-  if (!accessToken) {
-    router.replace('/(auth)/login');
-    return null;
-  }
-
-  const handleCheck = async () => {
-    if (!amount) {
-      Alert.alert(fa.common.error, 'لطفاً مبلغ وام را وارد کنید');
-      return;
-    }
-
-    setIsLoading(true);
-    try {
-      const res = await checkEligibility(accessToken, parseInt(amount, 10), 'IRT', parseInt(duration, 10));
-      setResult(res);
-    } catch (err: any) {
-      Alert.alert(fa.common.error, err.message || 'خطا در بررسی صلاحیت');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const getRiskLevelText = (level: string) => {
-    const texts: Record<string, string> = {
-      LOW: fa.lending.lowRisk,
-      MEDIUM: fa.lending.mediumRisk,
-      HIGH: fa.lending.highRisk,
-      BLOCKED: 'قابل‌پوشش نیست',
-    };
-    return texts[level] || level;
-  };
-
-  const getRiskLevelColor = (level: string) => {
-    const colors: Record<string, string> = {
-      LOW: '#22c55e',
-      MEDIUM: '#eab308',
-      HIGH: '#ef4444',
-      BLOCKED: '#ef4444',
-    };
-    return colors[level] || '#64748b';
-  };
-
-  return (
-    <GradientBackground>
-      <ScrollView showsVerticalScrollIndicator={false}>
-        <View style={{ padding: 24 }}>
-          <BackButton onPress={() => router.back()} />
-
-          <GlassCard style={{ marginBottom: 24, alignItems: 'center', padding: 20 }}>
-            <Text style={{ fontSize: 24, fontWeight: '700', color: '#0b1020', textAlign: 'center' }}>
-              {fa.lending.checkEligibility}
-            </Text>
-          </GlassCard>
-
-          <GlassCard style={{ marginBottom: 24 }}>
-            <GlassInput
-              label={fa.lending.loanAmount}
-              placeholder="مثال: 50000000"
-              value={amount}
-              onChangeText={setAmount}
-              keyboardType="numeric"
-            />
-            <GlassInput
-              label={`${fa.lending.duration} (ماه)`}
-              placeholder="12"
-              value={duration}
-              onChangeText={setDuration}
-              keyboardType="numeric"
-            />
-            <View style={{ marginTop: 20 }}>
-              <PrimaryButton
-                label={isLoading ? 'در حال بررسی...' : fa.lending.checkEligibility}
-                onPress={handleCheck}
-                disabled={isLoading}
-              />
-            </View>
-          </GlassCard>
-
-          {result && (
-            <GlassCard style={{ marginBottom: 16 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-                <Text style={{ fontSize: 16, color: '#64748b' }}>{fa.lending.status}</Text>
-                <Text style={{ fontSize: 20, fontWeight: '700', color: result.eligible ? '#22c55e' : '#ef4444' }}>
-                  {result.eligible ? fa.common.confirm : fa.common.cancel}
-                </Text>
-              </View>
-
-              <View style={{ marginBottom: 20 }}>
-                <Text style={{ fontSize: 14, color: '#64748b' }}>{fa.lending.maxEligible}</Text>
-                <Text style={{ fontSize: 24, fontWeight: '700', color: '#0b1020', marginTop: 4 }}>
-                  {formatCurrency(result.maxEligibleAmount)}
-                </Text>
-              </View>
-
-              <View style={{ marginBottom: 20 }}>
-                <Text style={{ fontSize: 14, color: '#64748b' }}>{fa.lending.riskLevel}</Text>
-                <Text style={{ fontSize: 20, fontWeight: '700', color: getRiskLevelColor(result.riskLevel), marginTop: 4 }}>
-                  {getRiskLevelText(result.riskLevel)}
-                </Text>
-              </View>
-
-              {result.reasons.length > 0 ? (
-                <View style={{ marginBottom: 16 }}>
-                  <Text style={{ fontSize: 14, color: '#64748b', marginBottom: 8 }}>دلایل:</Text>
-                  {result.reasons.map((reason: string, index: number) => (
-                    <Text key={index} style={{ fontSize: 14, color: '#475569', marginBottom: 4 }}>
-                      • {reason}
-                    </Text>
-                  ))}
-                </View>
-              ) : null}
-
-              {result.eligible ? (
-                <PrimaryButton
-                  label="مشاهده محصولات وام"
-                  onPress={() => router.push('/lending/products')}
-                  style={{ marginTop: 16 }}
-                />
-              ) : null}
-            </GlassCard>
-          )}
-        </View>
-      </ScrollView>
-    </GradientBackground>
-  );
+  const { accessToken } = useAuth(); const router = useRouter(); const theme = useTheme(); const insets = useSafeAreaInsets();
+  const [amount, setAmount] = useState(""); const [duration, setDuration] = useState("12"); const [isLoading, setIsLoading] = useState(false); const [result, setResult] = useState<any>(null);
+  if (!accessToken) { router.replace("/(auth)/login"); return null; }
+  const handleCheck = async () => { const amountValue = Number(amount.replace(/[^0-9]/g, "")); const durationValue = Number(duration.replace(/[^0-9]/g, "")); if (!amountValue || !durationValue) { Alert.alert(fa.common.error, "مبلغ و مدت بازپرداخت را وارد کنید"); return; } setIsLoading(true); try { setResult(await checkEligibility(accessToken, amountValue, "IRT", durationValue)); } catch (err: any) { Alert.alert(fa.common.error, err.message || "خطا در بررسی صلاحیت"); } finally { setIsLoading(false); } };
+  const riskText: Record<string, string> = { LOW: fa.lending.lowRisk, MEDIUM: fa.lending.mediumRisk, HIGH: fa.lending.highRisk, BLOCKED: "قابل‌پوشش نیست" };
+  const riskColor: Record<string, string> = { LOW: theme.success, MEDIUM: theme.warning, HIGH: theme.danger, BLOCKED: theme.danger };
+  return <GradientBackground ambient="objects"><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: insets.top + 10, paddingHorizontal: 16, paddingBottom: Math.max(110, insets.bottom + 100) }}>
+    <View style={styles.header}><Pressable accessibilityRole="button" accessibilityLabel="بازگشت" onPress={() => router.back()} style={styles.back}><Ionicons name="arrow-forward" size={22} color={theme.textPrimary} /></Pressable><View style={styles.headerCopy}><Text style={[styles.eyebrow, { color: theme.textSecondary }]}>اعتبار و وام</Text><Text style={[styles.title, { color: theme.textPrimary }]}>بررسی صلاحیت</Text></View><View style={[styles.headerIcon, { backgroundColor: `${theme.tint}18`, borderColor: `${theme.tint}45` }]}><Ionicons name="shield-checkmark-outline" size={23} color={theme.tint} /></View></View>
+    <GlassSurface radius="card" intensity={48} style={styles.hero}><View style={[styles.heroIcon, { backgroundColor: `${theme.tint}22` }]}><Ionicons name="calculator-outline" size={28} color={theme.tint} /></View><Text style={[styles.heroTitle, { color: theme.textPrimary }]}>قبل از درخواست، شرایطت را بسنج</Text><Text style={[styles.heroText, { color: theme.textSecondary }]}>مبلغ و مدت بازپرداخت را وارد کن تا بر اساس اطلاعات واقعی حساب کاربری، نتیجه‌ی اولیه را ببینی.</Text></GlassSurface>
+    <GlassSurface radius="card" intensity={45} style={styles.form}><Text style={[styles.formTitle, { color: theme.textPrimary }]}>جزئیات وام موردنظر</Text><Text style={[styles.formHint, { color: theme.textSecondary }]}>واحد مبلغ: تومان</Text><GlassInput label={fa.lending.loanAmount} placeholder="مثال: ۵۰٬۰۰۰٬۰۰۰" value={amount} onChangeText={setAmount} keyboardType="numeric" /><GlassInput label="مدت بازپرداخت (ماه)" placeholder="۱۲" value={duration} onChangeText={setDuration} keyboardType="numeric" /><PrimaryButton label={isLoading ? "در حال بررسی..." : "بررسی صلاحیت"} onPress={handleCheck} loading={isLoading} disabled={isLoading} /></GlassSurface>
+    {result ? <GlassSurface radius="card" intensity={48} style={styles.result}><View style={styles.resultHeader}><View style={[styles.resultIcon, { backgroundColor: `${result.eligible ? theme.success : theme.danger}20` }]}><Ionicons name={result.eligible ? "checkmark-circle-outline" : "close-circle-outline"} size={25} color={result.eligible ? theme.success : theme.danger} /></View><View style={styles.resultCopy}><Text style={[styles.resultTitle, { color: theme.textPrimary }]}>نتیجه‌ی بررسی</Text><Text style={[styles.resultStatus, { color: result.eligible ? theme.success : theme.danger }]}>{result.eligible ? "واجد شرایط اولیه" : "در حال حاضر واجد شرایط نیست"}</Text></View></View><View style={styles.resultGrid}><View style={[styles.resultCell, { backgroundColor: `${theme.tint}12` }]}><Text style={[styles.cellLabel, { color: theme.textSecondary }]}>حداکثر مبلغ</Text><Text style={[styles.cellValue, { color: theme.textPrimary }]}>{formatCurrency(result.maxEligibleAmount, "IRT")}</Text></View><View style={[styles.resultCell, { backgroundColor: `${riskColor[result.riskLevel] || theme.textSecondary}14` }]}><Text style={[styles.cellLabel, { color: theme.textSecondary }]}>سطح ریسک</Text><Text style={[styles.cellValue, { color: riskColor[result.riskLevel] || theme.textPrimary }]}>{riskText[result.riskLevel] || result.riskLevel}</Text></View></View>{result.reasons?.length ? <View style={styles.reasons}><Text style={[styles.reasonsTitle, { color: theme.textPrimary }]}>نکات بررسی</Text>{result.reasons.map((reason: string, index: number) => <View key={`${reason}-${index}`} style={styles.reasonRow}><Ionicons name="checkmark" size={16} color={theme.tint} /><Text style={[styles.reason, { color: theme.textSecondary }]}>{reason}</Text></View>)}</View> : null}{result.eligible ? <PrimaryButton label="مشاهده محصولات وام" onPress={() => router.push("/lending/products")} style={{ marginTop: 16 }} /> : null}</GlassSurface> : null}
+  </ScrollView></GradientBackground>;
 }
+
+const styles = StyleSheet.create({ header: { minHeight: 58, flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }, headerCopy: { flex: 1, alignItems: "flex-end", paddingHorizontal: 12 }, eyebrow: { fontFamily: fontFamily.regular, fontSize: 11 }, title: { fontFamily: fontFamily.extraBold, fontSize: 22, marginTop: 2 }, back: { width: 46, height: 46, borderRadius: 23, justifyContent: "center", alignItems: "center", backgroundColor: "rgba(255,255,255,.42)", borderWidth: 1, borderColor: "rgba(255,255,255,.7)" }, headerIcon: { width: 46, height: 46, borderRadius: 23, justifyContent: "center", alignItems: "center", borderWidth: 1 }, hero: { padding: 20, alignItems: "center", marginBottom: 14 }, heroIcon: { width: 62, height: 62, borderRadius: 31, justifyContent: "center", alignItems: "center", marginBottom: 10 }, heroTitle: { fontFamily: fontFamily.extraBold, fontSize: 20, textAlign: "center", lineHeight: 30 }, heroText: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 21, textAlign: "center", marginTop: 6 }, form: { padding: 18, marginBottom: 14 }, formTitle: { fontFamily: fontFamily.extraBold, fontSize: 17, textAlign: "right" }, formHint: { fontFamily: fontFamily.regular, fontSize: 11, textAlign: "right", marginTop: 4, marginBottom: 10 }, result: { padding: 18 }, resultHeader: { flexDirection: "row-reverse", alignItems: "center", gap: 10 }, resultIcon: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center" }, resultCopy: { flex: 1, alignItems: "flex-end" }, resultTitle: { fontFamily: fontFamily.extraBold, fontSize: 17 }, resultStatus: { fontFamily: fontFamily.bold, fontSize: 12, marginTop: 3 }, resultGrid: { flexDirection: "row-reverse", gap: 9, marginTop: 16 }, resultCell: { flex: 1, minHeight: 78, borderRadius: 16, padding: 12, justifyContent: "center", alignItems: "flex-end" }, cellLabel: { fontFamily: fontFamily.regular, fontSize: 11 }, cellValue: { fontFamily: fontFamily.extraBold, fontSize: 15, textAlign: "right", marginTop: 5 }, reasons: { marginTop: 16 }, reasonsTitle: { fontFamily: fontFamily.bold, fontSize: 14, textAlign: "right", marginBottom: 8 }, reasonRow: { flexDirection: "row-reverse", alignItems: "flex-start", gap: 6, marginBottom: 6 }, reason: { flex: 1, fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 19, textAlign: "right" },
+});

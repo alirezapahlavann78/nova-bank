@@ -16,7 +16,8 @@ import { formatCurrency } from "../../utils/format";
 export default function PaymentDetailScreen() {
   const { accessToken } = useAuth();
   const router = useRouter();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id: routeId, paymentId } = useLocalSearchParams<{ id?: string; paymentId?: string }>();
+  const id = routeId ?? paymentId;
   const { data: payment, isLoading, refetch } = usePayment(accessToken || "", id || "");
 
   if (!accessToken) {

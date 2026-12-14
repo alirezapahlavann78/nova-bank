@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { postAuth, postWithAuth, AuthTokensResponse, REFRESH_TOKEN_KEY } from './api';
 import { setSecureItem, getSecureItem, deleteSecureItem } from './storage';
 
-const ACCESS_TOKEN_SECURE_KEY = '@nova_bank_access_token';
+const ACCESS_TOKEN_SECURE_KEY = 'nova_bank_access_token';
 const ACCESS_TOKEN_LEGACY_KEY = '@nova_bank_access_token_memory';
 
 export interface LoginInput {

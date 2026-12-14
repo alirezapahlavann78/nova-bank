@@ -16,11 +16,13 @@ import { useLoanProducts } from "../../hooks/useLoanProducts";
 import { useTheme } from "../../theme";
 import { fa } from "../../localization";
 import { formatCurrency } from "../../utils/format";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function LoanProductsScreen() {
   const { accessToken } = useAuth();
   const router = useRouter();
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const { data: products, isLoading } = useLoanProducts(accessToken || "");
 
   if (!accessToken) {
@@ -30,17 +32,17 @@ export default function LoanProductsScreen() {
 
   if (isLoading) {
     return (
-      <GradientBackground>
+      <GradientBackground ambient="objects">
         <ScreenState state="loading" title={fa.common.loading} />
       </GradientBackground>
     );
   }
 
   return (
-    <GradientBackground>
+    <GradientBackground ambient="objects">
       <ScrollView
         style={styles.flex}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + 10, paddingBottom: Math.max(110, insets.bottom + 100) }]}
         showsVerticalScrollIndicator={false}
       >
         <ScreenHeader
@@ -55,6 +57,7 @@ export default function LoanProductsScreen() {
           <View style={styles.list}>
             {products.map((product) => (
               <GlassListCard key={product.id} level={2}>
+                <View style={[styles.productAccent, { backgroundColor: theme.tint }]} />
                 <View style={styles.header}>
                   <View style={styles.titleWrap}>
                     <Text style={[styles.title, { color: theme.textPrimary }]}>
@@ -108,7 +111,7 @@ export default function LoanProductsScreen() {
                   ) : null}
                 </DataList>
 
-                <GlassButton
+                  <GlassButton
                   onPress={() => router.push(`/lending/application/new?productId=${product.id}`)}
                   variant="primary"
                 >
@@ -127,6 +130,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 48 },
   list: { gap: 14 },
+  productAccent: { width: 42, height: 5, borderRadius: 3, alignSelf: "flex-end", marginBottom: 12 },
   header: {
     flexDirection: "row",
     alignItems: "flex-start",

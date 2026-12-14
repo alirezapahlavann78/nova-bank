@@ -690,7 +690,14 @@ export function SectionTitle({
 /* Ambient aurora background                                           */
 /* ------------------------------------------------------------------ */
 
-export function GradientBackground({ children }: { children: React.ReactNode; dark?: boolean }) {
+export function GradientBackground({
+  children,
+  ambient = "blobs",
+}: {
+  children: React.ReactNode;
+  dark?: boolean;
+  ambient?: "blobs" | "objects";
+}) {
   const theme = useTheme();
   const colors = theme.background;
 
@@ -703,27 +710,43 @@ export function GradientBackground({ children }: { children: React.ReactNode; da
         style={StyleSheet.absoluteFill}
       />
 
-      {/* Soft colour blobs give the glass something to refract */}
-      {theme.blobs.map((blob, i) => (
-        <View
-          key={i}
-          style={{
-            position: "absolute",
-            left: blob.x,
-            top: blob.y,
-            width: blob.size,
-            height: blob.size,
-            borderRadius: blob.size / 2,
-            backgroundColor: blob.color,
-            opacity: isWeb ? blob.opacity : blob.opacity * 0.75,
-            transform: [{ scaleX: 1.25 }],
-            ...(isWeb ? ({ filter: "blur(70px)" } as unknown as ViewStyle) : null),
-            pointerEvents: "none",
-          }}
-        />
-      ))}
+      {ambient === "objects" ? (
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          <View style={[styles.ambientObject, styles.ambientRibbonOne, { backgroundColor: theme.blobs[0].color }]} />
+          <View style={[styles.ambientObject, styles.ambientRibbonTwo, { backgroundColor: theme.blobs[1].color }]} />
+          <View style={[styles.ambientObject, styles.ambientShard, { backgroundColor: theme.blobs[2].color }]} />
+          <View style={[styles.ambientObject, styles.ambientShardTwo, { backgroundColor: theme.blobs[3].color }]} />
+          <View style={[styles.ambientGlow, styles.ambientGlowTop, { backgroundColor: theme.blobs[1].color }]} />
+          <View style={[styles.ambientGlow, styles.ambientGlowBottom, { backgroundColor: theme.blobs[0].color }]} />
+        </View>
+      ) : (
+        theme.blobs.map((blob, i) => (
+          <View
+            key={i}
+            style={{
+              position: "absolute",
+              left: blob.x,
+              top: blob.y,
+              width: blob.size,
+              height: blob.size,
+              borderRadius: blob.size / 2,
+              backgroundColor: blob.color,
+              opacity: isWeb ? blob.opacity : blob.opacity * 0.75,
+              transform: [{ scaleX: 1.25 }],
+              ...(isWeb ? ({ filter: "blur(70px)" } as unknown as ViewStyle) : null),
+              pointerEvents: "none",
+            }}
+          />
+        ))
+      )}
 
-      <View style={styles.flex}>{children}</View>
+      <View pointerEvents="none" style={styles.globalHaze}>
+        {!isWeb ? <BlurView style={StyleSheet.absoluteFill} intensity={30} tint={theme.mode === "dark" ? "dark" : "light"} /> : null}
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: theme.glassFill, opacity: isWeb ? 0.52 : 0.38 }]} />
+        <View style={[StyleSheet.absoluteFill, { borderColor: theme.glassHighlight, borderWidth: 1, opacity: 0.18 }]} />
+      </View>
+
+      <View style={[styles.flex, styles.contentLayer]}>{children}</View>
     </View>
   );
 }
@@ -938,4 +961,55 @@ const styles = StyleSheet.create({
     writingDirection: "rtl",
     fontFamily: fontFamily.regular,
   },
+  ambientObject: {
+    position: "absolute",
+    opacity: isWeb ? 0.12 : 0.075,
+    ...(isWeb ? ({ filter: "blur(34px)" } as unknown as ViewStyle) : null),
+  },
+  ambientRibbonOne: {
+    width: 430,
+    height: 92,
+    left: -145,
+    top: 108,
+    borderRadius: 48,
+    transform: [{ rotate: "-24deg" }],
+  },
+  ambientRibbonTwo: {
+    width: 390,
+    height: 70,
+    right: -125,
+    top: 465,
+    borderRadius: 40,
+    transform: [{ rotate: "27deg" }],
+  },
+  ambientShard: {
+    width: 170,
+    height: 285,
+    left: -82,
+    top: 330,
+    borderRadius: 52,
+    borderWidth: 0,
+    transform: [{ rotate: "21deg" }, { skewX: "-12deg" }],
+  },
+  ambientShardTwo: {
+    width: 150,
+    height: 260,
+    right: -72,
+    top: 650,
+    borderRadius: 48,
+    borderWidth: 0,
+    transform: [{ rotate: "-25deg" }, { skewX: "10deg" }],
+  },
+  ambientGlow: {
+    position: "absolute",
+    width: 260,
+    height: 46,
+    borderRadius: 24,
+    opacity: isWeb ? 0.1 : 0.06,
+    ...(isWeb ? ({ filter: "blur(28px)" } as unknown as ViewStyle) : null),
+  },
+  ambientGlowTop: { right: -50, top: 215, transform: [{ rotate: "-18deg" }] },
+  ambientGlowBottom: { left: -70, top: 820, transform: [{ rotate: "15deg" }] },
+  globalHaze: { ...StyleSheet.absoluteFill, zIndex: 0 },
+  contentLayer: { zIndex: 2 },
 });

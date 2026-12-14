@@ -1,58 +1,23 @@
-import { Text, ScrollView } from "react-native";
-import { useLocalSearchParams } from "expo-router";
-import { GlassListCard, GradientBackground, ScreenState } from "../../components/ui";
+import { Ionicons } from "@expo/vector-icons";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { GlassSurface, GradientBackground, ScreenState } from "../../components/ui";
+import { fontFamily } from "../../components/AppTypography";
 import { useAuth } from "../../hooks/useAuth";
 import { getNotification, markAsRead } from "../../services/notifications";
 import { useTranslation } from "../../hooks/useTranslation";
-import { useEffect, useState } from "react";
+import { useTheme } from "../../theme";
 
 export default function NotificationDetailScreen() {
-  const { t } = useTranslation();
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const { accessToken } = useAuth();
-  const [notification, setNotification] = useState<any>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    if (!accessToken || !id) return;
-    getNotification(accessToken, id)
-      .then((data) => {
-        setNotification(data);
-        if (!data.isRead) {
-          markAsRead(accessToken, id);
-        }
-      })
-      .catch(console.error)
-      .finally(() => setIsLoading(false));
-  }, [accessToken, id]);
-
-  if (isLoading) {
-    return (
-      <GradientBackground>
-        <ScreenState state="loading" />
-      </GradientBackground>
-    );
-  }
-
-  if (!notification) {
-    return (
-      <GradientBackground>
-        <ScreenState state="error" title={t("common.error")} />
-      </GradientBackground>
-    );
-  }
-
-  return (
-    <GradientBackground>
-      <ScrollView className="flex-1 p-4" showsVerticalScrollIndicator={false}>
-        <GlassListCard>
-          <Text className="text-2xl font-bold text-gray-900 mb-4">{notification.title}</Text>
-          <Text className="text-base text-gray-700 mb-4">{notification.body}</Text>
-          <Text className="text-sm text-gray-400">
-            {new Date(notification.createdAt).toLocaleString("fa-IR")}
-          </Text>
-        </GlassListCard>
-      </ScrollView>
-    </GradientBackground>
-  );
+  const { t } = useTranslation(); const { id } = useLocalSearchParams<{ id: string }>(); const { accessToken } = useAuth(); const router = useRouter(); const theme = useTheme(); const insets = useSafeAreaInsets();
+  const [notification, setNotification] = useState<any>(null); const [isLoading, setIsLoading] = useState(true);
+  useEffect(() => { if (!accessToken || !id) return; getNotification(accessToken, id).then((data) => { setNotification(data); if (!data.isRead) void markAsRead(accessToken, id); }).catch(() => setNotification(null)).finally(() => setIsLoading(false)); }, [accessToken, id]);
+  if (isLoading) return <GradientBackground ambient="objects"><ScreenState state="loading" /></GradientBackground>;
+  if (!notification) return <GradientBackground ambient="objects"><ScreenState state="error" title={t("common.error")} /></GradientBackground>;
+  return <GradientBackground ambient="objects"><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: insets.top + 10, paddingHorizontal: 16, paddingBottom: Math.max(110, insets.bottom + 100) }}><View style={styles.header}><Pressable accessibilityRole="button" accessibilityLabel="بازگشت" onPress={() => router.back()} style={styles.back}><Ionicons name="arrow-forward" size={22} color={theme.textPrimary} /></Pressable><View style={styles.headerCopy}><Text style={[styles.eyebrow, { color: theme.textSecondary }]}>مرکز پیام‌ها</Text><Text style={[styles.title, { color: theme.textPrimary }]}>جزئیات اعلان</Text></View><View style={[styles.icon, { backgroundColor: `${theme.tint}18` }]}><Ionicons name="notifications-outline" size={22} color={theme.tint} /></View></View><GlassSurface radius="card" intensity={50} style={styles.card}><View style={[styles.typeIcon, { backgroundColor: `${theme.tint}20` }]}><Ionicons name="information-circle-outline" size={30} color={theme.tint} /></View><Text style={[styles.notificationTitle, { color: theme.textPrimary }]}>{notification.title}</Text><Text style={[styles.date, { color: theme.textMuted }]}>{new Date(notification.createdAt).toLocaleString("fa-IR")}</Text><View style={[styles.divider, { backgroundColor: theme.divider }]} /><Text style={[styles.body, { color: theme.textSecondary }]}>{notification.body}</Text>{notification.data ? <View style={[styles.dataBox, { backgroundColor: `${theme.tint}12` }]}><Text style={[styles.dataTitle, { color: theme.textPrimary }]}>اطلاعات مرتبط</Text>{Object.entries(notification.data).map(([key, value]) => <View key={key} style={styles.dataRow}><Text style={[styles.dataKey, { color: theme.textSecondary }]}>{key}</Text><Text style={[styles.dataValue, { color: theme.textPrimary }]}>{String(value)}</Text></View>)}</View> : null}</GlassSurface></ScrollView></GradientBackground>;
 }
+
+const styles = StyleSheet.create({ header: { minHeight: 58, flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }, headerCopy: { flex: 1, alignItems: "flex-end", paddingHorizontal: 12 }, eyebrow: { fontFamily: fontFamily.regular, fontSize: 11 }, title: { fontFamily: fontFamily.extraBold, fontSize: 22, marginTop: 2 }, back: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,.42)", borderWidth: 1, borderColor: "rgba(255,255,255,.7)" }, icon: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center" }, card: { padding: 22, alignItems: "center" }, typeIcon: { width: 72, height: 72, borderRadius: 36, alignItems: "center", justifyContent: "center", marginBottom: 14 }, notificationTitle: { fontFamily: fontFamily.extraBold, fontSize: 21, textAlign: "center", lineHeight: 31 }, date: { fontFamily: fontFamily.regular, fontSize: 11, marginTop: 8 }, divider: { width: "100%", height: 1, marginVertical: 18 }, body: { width: "100%", fontFamily: fontFamily.regular, fontSize: 15, lineHeight: 27, textAlign: "right" }, dataBox: { width: "100%", borderRadius: 16, padding: 13, marginTop: 20 }, dataTitle: { fontFamily: fontFamily.bold, fontSize: 14, textAlign: "right", marginBottom: 8 }, dataRow: { flexDirection: "row-reverse", justifyContent: "space-between", gap: 12, paddingVertical: 5 }, dataKey: { fontFamily: fontFamily.regular, fontSize: 11 }, dataValue: { flex: 1, fontFamily: fontFamily.bold, fontSize: 11, textAlign: "left" },
+});

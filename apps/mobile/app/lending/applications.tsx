@@ -16,6 +16,7 @@ import { useLoanApplications } from "../../hooks/useLoanApplications";
 import { useTheme } from "../../theme";
 import { fa } from "../../localization";
 import { formatCurrency, formatDate } from "../../utils/format";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const STATUS_TEXT: Record<string, string> = {
   DRAFT: fa.lending.draft,
@@ -39,6 +40,7 @@ export default function LoanApplicationsScreen() {
   const { accessToken } = useAuth();
   const router = useRouter();
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const { data: applications, isLoading } = useLoanApplications(accessToken || "");
 
   if (!accessToken) {
@@ -48,17 +50,17 @@ export default function LoanApplicationsScreen() {
 
   if (isLoading) {
     return (
-      <GradientBackground>
+      <GradientBackground ambient="objects">
         <ScreenState state="loading" title={fa.common.loading} />
       </GradientBackground>
     );
   }
 
   return (
-    <GradientBackground>
+    <GradientBackground ambient="objects">
       <ScrollView
         style={styles.flex}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + 10, paddingBottom: Math.max(110, insets.bottom + 100) }]}
         showsVerticalScrollIndicator={false}
       >
         <ScreenHeader

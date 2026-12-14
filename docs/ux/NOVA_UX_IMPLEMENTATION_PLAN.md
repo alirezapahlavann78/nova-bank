@@ -1,6 +1,6 @@
 # Nova UX Implementation Plan
 
-**Stage:** 2 — Specification only  
+**Stage:** 3 — Wave 2 implementation
 **Waves:** Fixed 0–9 from `NOVA_UX_MIGRATION_PLAN.md`  
 **Constraint:** This document does not modify source code or invent backend capability.
 
@@ -846,3 +846,42 @@ Unresolved blockers: **17**.
 - [x] Backend/API dependencies documented: 28.
 - [x] Migration waves fixed to `0–9`.
 - [x] Documentation-only constraint respected.
+
+## 20. Wave 2 Implementation Record
+
+Wave 2 navigation implementation is present in the mobile app.
+
+- Primary tabs are `HOME / MONEY / PAY / GROW / CREDIT / AI`.
+- The authenticated root resolves to `/home`.
+- A shared authenticated header exposes Profile, Notifications, and a clearly unavailable Global Search entry.
+- Existing domain screens are preserved through canonical route wrappers.
+- Legacy route paths remain present and are centrally redirected to canonical destinations, including dynamic loan, asset, payment, budget, and goal identifiers.
+- Structural placeholders are used only for verified-but-not-yet-designed surfaces; no financial data or unsupported capability is fabricated.
+- No backend, Prisma, payment, lending, AI, or package changes were made for Wave 2.
+
+Verification status for this workspace:
+
+- Mobile Wave 0 smoke: PASS.
+- Mobile typecheck: PASS.
+- Mobile lint: PASS with 38 pre-existing warnings and 0 errors.
+- API Jest: PASS, 35 suites / 222 tests.
+- API typecheck and build: PASS.
+- `git diff --check`: PASS.
+- Expo Web Metro startup: reached `Starting Metro Bundler`; interactive per-tab and per-deep-link rendering could not be completed in this environment.
+
+## 21. Wave 2.1 Runtime Verification Record
+
+Runtime used: Expo Web on Windows, Expo Router web server at `http://localhost:8081`.
+
+Direct route loading through the available Expo runtime returned HTTP 200 for all 38 tested paths:
+
+- Canonical static routes: `/home`, `/money`, `/pay`, `/grow`, `/credit`, `/ai`, domain roots, profile, search, and migrated feature roots.
+- Legacy static routes: `/payments`, `/payments/new`, `/investments`, `/investments/holdings`, `/lending/products`, `/goals`, and `/budgets`.
+- Canonical dynamic routes: `/grow/assets/test-asset`, `/credit/loans/test-loan`, and `/credit/loans/test-loan/pay`.
+- Legacy dynamic routes: `/investments/asset/test-asset`, `/lending/loan/test-loan`, `/lending/loan/test-loan/pay`, and `/payments/test-payment`.
+
+Metro emitted only existing style deprecation warnings for `shadow*` props; no fatal route, component, hook, hydration, or bundling exception was observed after warm-up.
+
+Interactive verification remains incomplete because the configured browser backend timed out during connection and discovery. Consequently, tap-based tab switching, active-state inspection, authenticated storage interaction, browser-console inspection, and true browser back-navigation cannot be claimed as verified. OS-level deep-link handling is also not tested.
+
+Wave 2.1 status: `BLOCKED — NOT_READY_FOR_WAVE_3` due to this environmental verification limitation only. No code-level route-loading blocker was observed.

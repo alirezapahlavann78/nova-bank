@@ -1,87 +1,47 @@
-import { View, Text, FlatList } from 'react-native';
-import { useRouter } from 'expo-router';
-import {
-  GradientBackground,
-  GlassCard,
-  BackButton,
-  ScreenState,
-} from '../../components/ui';
-import { useAuth } from '../../hooks/useAuth';
-import { useNotifications } from '../../hooks/useNotifications';
-import { useTranslation } from '../../hooks/useTranslation';
+﻿import { Ionicons } from "@expo/vector-icons";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useRouter } from "expo-router";
+import { useEffect, useState } from "react";
+import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { GlassSurface, GradientBackground, ScreenState } from "../../components/ui";
+import { fontFamily } from "../../components/AppTypography";
+import { useAuth } from "../../hooks/useAuth";
+import { useNotifications } from "../../hooks/useNotifications";
+import { markAllAsRead, markAsRead } from "../../services/notifications";
+import { getAccounts, AccountSummary } from "../../services/accounts";
+import { useTranslation } from "../../hooks/useTranslation";
+import { useTheme } from "../../theme";
+
+type Filter = "all" | "financial" | "security";
+type CustomAlert = { id: string; title: string; body: string; ruleType: string; operator: string; threshold: string; accountId?: string; date?: string; time?: string; enabled: boolean };
+const ruleOptions = [{ key: "balance", label: "موجودی حساب" }, { key: "expense", label: "هزینه‌ها" }, { key: "income", label: "دریافت‌ها" }];
+const operators = [{ key: "gt", label: "بیشتر از" }, { key: "lt", label: "کمتر از" }, { key: "eq", label: "برابر با" }];
+const iconFor = (type: string): React.ComponentProps<typeof Ionicons>["name"] => ({ BUDGET_WARNING: "warning-outline", BUDGET_EXCEEDED: "alert-circle-outline", GOAL_MILESTONE: "flag-outline", GOAL_COMPLETED: "trophy-outline", TRANSACTION_CREATED: "cash-outline", TRANSFER_COMPLETED: "swap-horizontal-outline", SYSTEM: "information-circle-outline" }[type] as React.ComponentProps<typeof Ionicons>["name"] ?? "notifications-outline");
 
 export default function NotificationsScreen() {
-  const { t } = useTranslation();
-  const { accessToken } = useAuth();
-  const { data: notifications, isLoading, error } = useNotifications(accessToken || '');
-  const router = useRouter();
-
-  const renderNotificationIcon = (type: string) => {
-    switch (type) {
-      case 'BUDGET_WARNING':
-      case 'BUDGET_EXCEEDED':
-        return '⚠️';
-      case 'GOAL_MILESTONE':
-      case 'GOAL_COMPLETED':
-        return '🎯';
-      case 'TRANSACTION_CREATED':
-        return '💰';
-      case 'TRANSFER_COMPLETED':
-        return '🔄';
-      case 'SYSTEM':
-        return 'ℹ️';
-      default:
-        return '🔔';
-    }
-  };
-
-  if (isLoading) {
-    return (
-      <GradientBackground>
-        <ScreenState state="loading" title={t('common.loading')} />
-      </GradientBackground>
-    );
-  }
-
-  if (error) {
-    return (
-      <GradientBackground>
-        <ScreenState state="error" title={t('common.error')} />
-      </GradientBackground>
-    );
-  }
-
-  return (
-    <GradientBackground>
-      <View style={{ flex: 1, padding: 24, paddingBottom: 100 }}>
-        <BackButton onPress={() => router.back()} />
-        <FlatList
-          data={notifications}
-          keyExtractor={(item) => item.id}
-          contentContainerStyle={{ paddingTop: 8 }}
-          ListEmptyComponent={() => (
-            <GlassCard style={{ alignItems: 'center', padding: 32 }}>
-              <Text style={{ color: '#64748b' }}>{t('notification.notifications')}</Text>
-            </GlassCard>
-          )}
-          renderItem={({ item }) => (
-            <GlassCard style={{ marginBottom: 12 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
-                <Text style={{ fontSize: 24, marginRight: 12 }}>
-                  {renderNotificationIcon(item.type)}
-                </Text>
-                <View style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 16, fontWeight: '600', color: '#0b1020' }}>{item.title}</Text>
-                  <Text style={{ fontSize: 14, color: '#64748b', marginTop: 6 }}>{item.body}</Text>
-                  <Text style={{ fontSize: 12, color: '#94a3b8', marginTop: 8 }}>
-                    {new Date(item.createdAt).toLocaleString('fa-IR')}
-                  </Text>
-                </View>
-              </View>
-            </GlassCard>
-          )}
-        />
-      </View>
-    </GradientBackground>
-  );
+  const { t } = useTranslation(); const { accessToken } = useAuth(); const router = useRouter(); const theme = useTheme(); const insets = useSafeAreaInsets();
+  const { data: notifications, isLoading, error } = useNotifications(accessToken || "");
+  const [filter, setFilter] = useState<Filter>("all"); const [customAlerts, setCustomAlerts] = useState<CustomAlert[]>([]); const [accounts, setAccounts] = useState<AccountSummary[]>([]); const [editingId, setEditingId] = useState<string | null>(null);
+  const [title, setTitle] = useState(""); const [body, setBody] = useState(""); const [ruleType, setRuleType] = useState("balance"); const [operator, setOperator] = useState("lt"); const [threshold, setThreshold] = useState(""); const [accountId, setAccountId] = useState(""); const [date, setDate] = useState(""); const [time, setTime] = useState(""); const [enabled, setEnabled] = useState(true);
+  useEffect(() => { AsyncStorage.getItem("nova.custom-alerts").then((value) => { if (value) setCustomAlerts(JSON.parse(value)); }).catch(() => undefined); if (accessToken) getAccounts(accessToken).then(setAccounts).catch(() => undefined); }, [accessToken]);
+  if (!accessToken) { router.replace("/(auth)/login"); return null; }
+  if (isLoading) return <GradientBackground ambient="objects"><ScreenState state="loading" title={t("common.loading")} /></GradientBackground>;
+  if (error) return <GradientBackground ambient="objects"><ScreenState state="error" title={t("common.error")} /></GradientBackground>;
+  const unreadCount = notifications.filter((item) => !item.isRead).length; const filtered = notifications.filter((item) => filter === "all" || (filter === "security" ? item.type === "SYSTEM" : item.type !== "SYSTEM"));
+  const resetForm = () => { setTitle(""); setBody(""); setRuleType("balance"); setOperator("lt"); setThreshold(""); setAccountId(""); setDate(""); setTime(""); setEnabled(true); setEditingId(null); };
+  const openCreate = () => { resetForm(); setEditingId(null); };
+  const openEdit = (item: CustomAlert) => { setTitle(item.title); setBody(item.body); setRuleType(item.ruleType); setOperator(item.operator); setThreshold(item.threshold); setAccountId(item.accountId || ""); setDate(item.date || ""); setTime(item.time || ""); setEnabled(item.enabled); setEditingId(item.id); };
+  const saveCustom = async () => { if (!title.trim() || !body.trim() || !threshold.trim()) { Alert.alert("اطلاعات ناقص", "عنوان، توضیحات و مبلغ آستانه را وارد کنید."); return; } const value: CustomAlert = { id: editingId || `custom-${Date.now()}`, title: title.trim(), body: body.trim(), ruleType, operator, threshold: threshold.trim(), accountId: accountId || undefined, date: date.trim() || undefined, time: time.trim() || undefined, enabled }; const next = editingId ? customAlerts.map((item) => item.id === editingId ? value : item) : [...customAlerts, value]; setCustomAlerts(next); await AsyncStorage.setItem("nova.custom-alerts", JSON.stringify(next)); resetForm(); };
+  const deleteCustom = (id: string) => Alert.alert("حذف هشدار", "این هشدار حذف شود؟", [{ text: "انصراف", style: "cancel" }, { text: "حذف", style: "destructive", onPress: async () => { const next = customAlerts.filter((item) => item.id !== id); setCustomAlerts(next); await AsyncStorage.setItem("nova.custom-alerts", JSON.stringify(next)); } }]);
+  const toggleCustom = async (id: string, value: boolean) => { const next = customAlerts.map((item) => item.id === id ? { ...item, enabled: value } : item); setCustomAlerts(next); await AsyncStorage.setItem("nova.custom-alerts", JSON.stringify(next)); };
+  const accountName = (id?: string) => accounts.find((account) => account.id === id)?.name || "همه حساب‌ها";
+  const ruleText = (item: CustomAlert) => `${ruleOptions.find((option) => option.key === item.ruleType)?.label} ${operators.find((option) => option.key === item.operator)?.label} ${item.threshold} تومان`;
+  const markRead = async (id: string) => { await markAsRead(accessToken, id).catch(() => undefined); router.push(`/notifications/${id}` as never); };
+  return <GradientBackground ambient="objects"><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.content, { paddingTop: insets.top + 10, paddingBottom: Math.max(110, insets.bottom + 100) }]}><View style={styles.header}><Pressable accessibilityRole="button" accessibilityLabel="بازگشت" onPress={() => router.back()} style={styles.headerButton}><Ionicons name="arrow-forward" size={22} color={theme.textPrimary} /></Pressable><View style={styles.headerCopy}><Text style={[styles.eyebrow, { color: theme.textSecondary }]}>مرکز پیام‌ها</Text><Text style={[styles.title, { color: theme.textPrimary }]}>اعلان‌ها و هشدارها</Text></View><View style={[styles.headerIcon, { backgroundColor: `${theme.tint}18`, borderColor: `${theme.tint}45` }]}><Ionicons name="notifications-outline" size={23} color={theme.tint} /></View></View><View style={styles.summaryRow}><GlassSurface radius="card" intensity={42} style={styles.summary}><View style={[styles.summaryIcon, { backgroundColor: `${theme.tint}18` }]}><Ionicons name="mail-unread-outline" size={21} color={theme.tint} /></View><View><Text style={[styles.summaryValue, { color: theme.textPrimary }]}>{unreadCount}</Text><Text style={[styles.summaryLabel, { color: theme.textSecondary }]}>خوانده‌نشده</Text></View></GlassSurface><Pressable onPress={() => unreadCount ? void markAllAsRead(accessToken) : undefined} disabled={!unreadCount} style={[styles.readAll, { borderColor: theme.glassBorder, opacity: unreadCount ? 1 : .5 }]}><Ionicons name="checkmark-done-outline" size={19} color={theme.tint} /><Text style={[styles.readAllText, { color: theme.textPrimary }]}>خواندن همه</Text></Pressable></View><View style={styles.tabs}>{([['all', 'همه'], ['financial', 'مالی'], ['security', 'امنیت']] as const).map(([key, label]) => <Pressable key={key} onPress={() => setFilter(key)} style={[styles.tab, filter === key && { backgroundColor: theme.tint }]}><Text style={[styles.tabText, { color: filter === key ? "#fff" : theme.textSecondary }]}>{label}</Text></Pressable>)}</View><View style={styles.sectionHeading}><Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>اعلان‌های اخیر</Text><Text style={[styles.countText, { color: theme.textSecondary }]}>{filtered.length} مورد</Text></View>{filtered.length ? filtered.map((item) => <Pressable key={item.id} onPress={() => void markRead(item.id)} style={({ pressed }) => [pressed && styles.pressed]}><GlassSurface radius="card" intensity={item.isRead ? 38 : 50} style={[styles.notification, !item.isRead && { borderColor: `${theme.tint}80` }]}><View style={[styles.notificationIcon, { backgroundColor: `${theme.tint}20` }]}><Ionicons name={iconFor(item.type)} size={23} color={theme.tint} /></View><View style={styles.notificationCopy}><View style={styles.notificationTitleRow}><Text style={[styles.notificationTitle, { color: theme.textPrimary }]}>{item.title}</Text>{!item.isRead && <View style={[styles.unreadDot, { backgroundColor: theme.tint }]} />}</View><Text style={[styles.notificationBody, { color: theme.textSecondary }]}>{item.body}</Text><Text style={[styles.notificationDate, { color: theme.textMuted }]}>{new Date(item.createdAt).toLocaleString("fa-IR")}</Text></View><Ionicons name="chevron-back" size={18} color={theme.textMuted} /></GlassSurface></Pressable>) : <GlassSurface radius="card" intensity={40} style={styles.empty}><Ionicons name="notifications-off-outline" size={30} color={theme.textMuted} /><Text style={[styles.emptyText, { color: theme.textSecondary }]}>اعلانی در این دسته وجود ندارد</Text></GlassSurface>}<View style={styles.customHeading}><View><Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>هشدارهای سفارشی من</Text><Text style={[styles.countText, { color: theme.textSecondary }]}>قوانینی که خودت ساخته‌ای</Text></View><Pressable accessibilityRole="button" onPress={openCreate} style={[styles.addButton, { backgroundColor: theme.tint }]}><Ionicons name="add" size={20} color="#fff" /><Text style={styles.addText}>جدید</Text></Pressable></View>{customAlerts.length ? customAlerts.map((item) => <View key={item.id} style={[styles.customRow, { borderColor: theme.glassBorder }]}><View style={[styles.customIcon, { backgroundColor: `${theme.tint}18` }]}><Ionicons name="notifications-outline" size={20} color={theme.tint} /></View><View style={styles.customCopy}><Text style={[styles.customTitle, { color: theme.textPrimary }]}>{item.title}</Text><Text style={[styles.customBody, { color: theme.textSecondary }]}>{item.body}</Text><Text style={[styles.customBasis, { color: theme.textMuted }]}>{ruleText(item)} · {accountName(item.accountId)}{item.date ? ` · ${item.date}` : ""}{item.time ? ` ساعت ${item.time}` : ""}</Text></View><View style={styles.customActions}><Pressable accessibilityLabel="ویرایش هشدار" onPress={() => openEdit(item)}><Ionicons name="create-outline" size={20} color={theme.tint} /></Pressable><Pressable accessibilityLabel="حذف هشدار" onPress={() => deleteCustom(item.id)}><Ionicons name="trash-outline" size={20} color={theme.danger} /></Pressable><Switch value={item.enabled} onValueChange={(value) => void toggleCustom(item.id, value)} trackColor={{ false: theme.divider, true: theme.tint }} /></View></View>) : <GlassSurface radius="card" intensity={38} style={styles.emptyCustom}><Ionicons name="add-circle-outline" size={26} color={theme.textMuted} /><Text style={[styles.emptyText, { color: theme.textSecondary }]}>هنوز هشدار سفارشی نساخته‌ای</Text></GlassSurface>}
+    {editingId !== null || (title !== "" || body !== "" || customAlerts.length === 0) ? <GlassSurface radius="card" intensity={45} style={styles.formCard}><View style={styles.formHeader}><View><Text style={[styles.formTitle, { color: theme.textPrimary }]}>{editingId ? "ویرایش هشدار" : "ساخت هشدار جدید"}</Text><Text style={[styles.countText, { color: theme.textSecondary }]}>قانون هشدار را دقیق تنظیم کن</Text></View><Pressable onPress={resetForm}><Ionicons name="close-circle-outline" size={23} color={theme.textMuted} /></Pressable></View><TextInput value={title} onChangeText={setTitle} placeholder="عنوان هشدار" placeholderTextColor={theme.textMuted} style={[styles.input, { color: theme.textPrimary, borderColor: theme.glassBorder }]} /><TextInput value={body} onChangeText={setBody} placeholder="توضیحات و متن یادآوری" placeholderTextColor={theme.textMuted} style={[styles.input, styles.multiline, { color: theme.textPrimary, borderColor: theme.glassBorder }]} multiline /><Text style={[styles.fieldLabel, { color: theme.textSecondary }]}>نوع معیار</Text><View style={styles.chips}>{ruleOptions.map((option) => <Pressable key={option.key} onPress={() => setRuleType(option.key)} style={[styles.chip, { borderColor: theme.glassBorder }, ruleType === option.key && { backgroundColor: theme.tint, borderColor: theme.tint }]}><Text style={[styles.chipText, { color: ruleType === option.key ? "#fff" : theme.textPrimary }]}>{option.label}</Text></Pressable>)}</View><Text style={[styles.fieldLabel, { color: theme.textSecondary }]}>شرط هشدار</Text><View style={styles.chips}>{operators.map((option) => <Pressable key={option.key} onPress={() => setOperator(option.key)} style={[styles.chip, { borderColor: theme.glassBorder }, operator === option.key && { backgroundColor: theme.tint, borderColor: theme.tint }]}><Text style={[styles.chipText, { color: operator === option.key ? "#fff" : theme.textPrimary }]}>{option.label}</Text></Pressable>)}</View><TextInput value={threshold} onChangeText={setThreshold} placeholder="مبلغ آستانه به تومان" placeholderTextColor={theme.textMuted} keyboardType="numeric" style={[styles.input, { color: theme.textPrimary, borderColor: theme.glassBorder }]} /><Text style={[styles.fieldLabel, { color: theme.textSecondary }]}>حساب موردنظر</Text><View style={styles.chips}><Pressable onPress={() => setAccountId("")} style={[styles.chip, { borderColor: theme.glassBorder }, !accountId && { backgroundColor: theme.tint, borderColor: theme.tint }]}><Text style={[styles.chipText, { color: !accountId ? "#fff" : theme.textPrimary }]}>همه حساب‌ها</Text></Pressable>{accounts.map((account) => <Pressable key={account.id} onPress={() => setAccountId(account.id)} style={[styles.chip, { borderColor: theme.glassBorder }, accountId === account.id && { backgroundColor: theme.tint, borderColor: theme.tint }]}><Text style={[styles.chipText, { color: accountId === account.id ? "#fff" : theme.textPrimary }]}>{account.name}</Text></Pressable>)}</View><View style={styles.dateRow}><TextInput value={date} onChangeText={setDate} placeholder="تاریخ؛ ۱۴۰۵/۰۷/۰۱" placeholderTextColor={theme.textMuted} style={[styles.input, styles.dateInput, { color: theme.textPrimary, borderColor: theme.glassBorder }]} /><TextInput value={time} onChangeText={setTime} placeholder="ساعت؛ ۰۹:۰۰" placeholderTextColor={theme.textMuted} style={[styles.input, styles.timeInput, { color: theme.textPrimary, borderColor: theme.glassBorder }]} /></View><View style={styles.enableRow}><Text style={[styles.customBody, { color: theme.textPrimary }]}>هشدار فعال باشد</Text><Switch value={enabled} onValueChange={setEnabled} trackColor={{ true: theme.tint }} /></View><Pressable onPress={() => void saveCustom()} style={[styles.save, { backgroundColor: theme.tint }]}><Text style={styles.addText}>{editingId ? "ذخیره ویرایش" : "ذخیره هشدار"}</Text></Pressable></GlassSurface> : null}
+  </ScrollView></GradientBackground>;
 }
+
+const styles = StyleSheet.create({ content: { paddingHorizontal: 16 }, header: { minHeight: 60, flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }, headerCopy: { flex: 1, alignItems: "flex-end", paddingHorizontal: 12 }, eyebrow: { fontFamily: fontFamily.regular, fontSize: 11 }, title: { fontFamily: fontFamily.extraBold, fontSize: 22, marginTop: 2 }, headerButton: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,.42)", borderWidth: 1, borderColor: "rgba(255,255,255,.7)" }, headerIcon: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center", borderWidth: 1 }, summaryRow: { flexDirection: "row-reverse", alignItems: "center", gap: 9, marginBottom: 12 }, summary: { flex: 1, minHeight: 70, padding: 11, flexDirection: "row-reverse", alignItems: "center", gap: 10 }, summaryIcon: { width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center" }, summaryValue: { fontFamily: fontFamily.extraBold, fontSize: 20 }, summaryLabel: { fontFamily: fontFamily.regular, fontSize: 11 }, readAll: { minHeight: 48, borderRadius: 16, borderWidth: 1, paddingHorizontal: 11, flexDirection: "row-reverse", alignItems: "center", gap: 5 }, readAllText: { fontFamily: fontFamily.bold, fontSize: 11 }, tabs: { flexDirection: "row", padding: 4, borderRadius: 20, backgroundColor: "rgba(255,255,255,.25)", borderWidth: 1, borderColor: "rgba(255,255,255,.5)", marginBottom: 15 }, tab: { flex: 1, minHeight: 42, borderRadius: 16, alignItems: "center", justifyContent: "center" }, tabText: { fontFamily: fontFamily.semiBold, fontSize: 13 }, sectionHeading: { flexDirection: "row-reverse", alignItems: "baseline", justifyContent: "space-between", marginBottom: 9 }, sectionTitle: { fontFamily: fontFamily.extraBold, fontSize: 18, textAlign: "right" }, countText: { fontFamily: fontFamily.regular, fontSize: 11, textAlign: "right" }, notification: { minHeight: 94, padding: 13, flexDirection: "row-reverse", alignItems: "center", gap: 10, marginBottom: 10 }, notificationIcon: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center" }, notificationCopy: { flex: 1 }, notificationTitleRow: { flexDirection: "row-reverse", alignItems: "center", gap: 6 }, notificationTitle: { flex: 1, fontFamily: fontFamily.extraBold, fontSize: 14, textAlign: "right" }, unreadDot: { width: 7, height: 7, borderRadius: 4 }, notificationBody: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 19, textAlign: "right", marginTop: 4 }, notificationDate: { fontFamily: fontFamily.regular, fontSize: 10, marginTop: 4, textAlign: "right" }, empty: { minHeight: 130, alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 14 }, emptyCustom: { minHeight: 92, alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 10 }, emptyText: { fontFamily: fontFamily.regular, fontSize: 13, textAlign: "center" }, customHeading: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", marginTop: 10, marginBottom: 9 }, addButton: { minHeight: 38, borderRadius: 13, paddingHorizontal: 11, flexDirection: "row-reverse", alignItems: "center", gap: 4 }, addText: { color: "#fff", fontFamily: fontFamily.bold, fontSize: 13 }, customRow: { minHeight: 82, borderWidth: 1, borderRadius: 18, backgroundColor: "rgba(255,255,255,.28)", padding: 12, flexDirection: "row-reverse", alignItems: "center", gap: 9, marginBottom: 9 }, customIcon: { width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center" }, customCopy: { flex: 1 }, customTitle: { fontFamily: fontFamily.bold, fontSize: 13, textAlign: "right" }, customBody: { fontFamily: fontFamily.regular, fontSize: 11, lineHeight: 17, textAlign: "right", marginTop: 2 }, customBasis: { fontFamily: fontFamily.regular, fontSize: 10, lineHeight: 16, textAlign: "right", marginTop: 2 }, customActions: { alignItems: "center", gap: 8 }, formCard: { marginTop: 10, padding: 16 }, formHeader: { flexDirection: "row-reverse", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }, formTitle: { fontFamily: fontFamily.extraBold, fontSize: 17, textAlign: "right" }, fieldLabel: { fontFamily: fontFamily.bold, fontSize: 12, textAlign: "right", marginTop: 7, marginBottom: 5 }, input: { minHeight: 52, borderWidth: 1, borderRadius: 16, paddingHorizontal: 14, fontFamily: fontFamily.regular, fontSize: 13, textAlign: "right", marginBottom: 8 }, multiline: { minHeight: 75, paddingTop: 13, textAlignVertical: "top" }, chips: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 7 }, chip: { minHeight: 38, borderRadius: 13, borderWidth: 1, paddingHorizontal: 11, alignItems: "center", justifyContent: "center" }, chipText: { fontFamily: fontFamily.bold, fontSize: 11 }, dateRow: { flexDirection: "row-reverse", gap: 8, marginTop: 8 }, dateInput: { flex: 1 }, timeInput: { width: 112 }, enableRow: { minHeight: 45, flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" }, save: { minHeight: 54, borderRadius: 17, alignItems: "center", justifyContent: "center", marginTop: 4 }, pressed: { opacity: .76 },
+});

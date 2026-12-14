@@ -27,17 +27,18 @@ function assert(condition, message) {
   }
 }
 
-assert(inventory.length === 35, `expected 35 routes, found ${inventory.length}`);
-assert(new Set(inventory.map((route) => route.path)).size === 35, 'route paths must be unique');
+const baselineRoutes = inventory.baseline;
+assert(baselineRoutes.length === 35, `expected 35 baseline routes, found ${baselineRoutes.length}`);
+assert(new Set(baselineRoutes.map((route) => route.path)).size === 35, 'baseline route paths must be unique');
 
 const actualRouteFiles = collectRouteFiles(appRoot).sort();
-const inventoryFiles = inventory.map((route) => route.file).sort();
+const inventoryFiles = baselineRoutes.map((route) => route.file).sort();
 assert(
-  JSON.stringify(actualRouteFiles) === JSON.stringify(inventoryFiles),
-  `route file inventory mismatch\nactual: ${actualRouteFiles.join(', ')}\nexpected: ${inventoryFiles.join(', ')}`,
+  inventoryFiles.every((file) => actualRouteFiles.includes(file)),
+  `baseline route file inventory mismatch\nactual: ${actualRouteFiles.join(', ')}\nexpected baseline files: ${inventoryFiles.join(', ')}`,
 );
 
-for (const route of inventory) {
+for (const route of baselineRoutes) {
   const source = readMobileFile(path.posix.join('app', route.file));
   assert(/export\s+default/.test(source), `${route.path} must export a route module`);
   if (route.parameters.length > 0) {
@@ -48,6 +49,13 @@ for (const route of inventory) {
   assert(Boolean(route.backendDependency), `${route.path} must define a backend dependency`);
   assert(Boolean(route.migrationTarget), `${route.path} must define a migration target`);
 }
+
+const canonicalTabFiles = ['(tabs)/home.tsx', '(tabs)/money.tsx', '(tabs)/pay.tsx', '(tabs)/grow.tsx', '(tabs)/credit.tsx', '(tabs)/ai.tsx'];
+for (const file of canonicalTabFiles) {
+  assert(actualRouteFiles.includes(file), `canonical tab route is missing: ${file}`);
+}
+assert(inventory.canonicalPaths.includes('/home'), 'canonical Home route must be recorded');
+assert(inventory.canonicalPaths.includes('/credit/loans/[loanId]/pay'), 'canonical Credit payment route must be recorded');
 
 const apiSource = readMobileFile('services/api.ts');
 const authSource = readMobileFile('services/auth.ts');
@@ -93,6 +101,8 @@ assert(useAuthSource.includes('await refreshAccessToken()'), 'startup must refre
 assert(useAuthSource.includes('clearAuth()'), 'invalid or missing refresh must clear auth state');
 
 assert(authSource.includes('ACCESS_TOKEN_SECURE_KEY'), 'access token must use platform-aware secure storage');
+assert(authSource.includes("const ACCESS_TOKEN_SECURE_KEY = 'nova_bank_access_token'"), 'SecureStore access token key must contain only supported characters');
+assert(!authSource.includes("'@nova_bank_access_token'"), 'SecureStore access token key must not contain @');
 assert(authSource.includes('ACCESS_TOKEN_LEGACY_KEY'), 'legacy access token migration must exist');
 assert(!authSource.includes('AsyncStorage.setItem(ACCESS_TOKEN_MEMORY_KEY'), 'new access tokens must not be written to AsyncStorage on native');
 
@@ -104,4 +114,4 @@ for (const source of changedSources) {
   assert(!source.includes('<<<<<<<') && !source.includes('>>>>>>>'), 'merge conflict marker found');
 }
 
-console.log(`Wave 0 smoke: PASS (${inventory.length} routes, contract and trust checks)`);
+console.log(`Wave 0 smoke: PASS (${baselineRoutes.length} baseline routes, canonical IA and contract checks)`);

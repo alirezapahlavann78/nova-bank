@@ -1,4 +1,5 @@
-[
+{
+  "baseline": [
   {
     "path": "/",
     "screen": "Welcome",
@@ -472,4 +473,13 @@
     "migrationAction": "MOVE/REFACTOR",
     "redirectAlias": true
   }
-]
+  ],
+  "canonicalPaths": [
+    "/home", "/money", "/pay", "/grow", "/credit", "/ai",
+    "/money/accounts", "/money/cards", "/money/transactions", "/money/cash-flow", "/money/categories", "/money/reports", "/money/connected-banks",
+    "/pay/send", "/pay/transfer", "/pay/beneficiaries", "/pay/templates", "/pay/scheduled", "/pay/history", "/pay/history/[paymentId]",
+    "/grow", "/grow/goals", "/grow/goals/new", "/grow/goals/[goalId]", "/grow/budgets", "/grow/budgets/new", "/grow/budgets/[id]", "/grow/portfolio", "/grow/wealth-analytics", "/grow/investments/accounts", "/grow/investments/holdings", "/grow/investments/transactions", "/grow/investments/watchlists", "/grow/assets/[id]",
+    "/credit", "/credit/score", "/credit/score-history", "/credit/financial-health", "/credit/eligibility", "/credit/products", "/credit/application", "/credit/applications", "/credit/loans", "/credit/loans/[loanId]", "/credit/loans/[loanId]/installments", "/credit/loans/[loanId]/pay",
+    "/profile", "/search", "/notifications"
+  ]
+}
