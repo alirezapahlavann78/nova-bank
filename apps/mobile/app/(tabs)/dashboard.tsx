@@ -2,7 +2,6 @@ import { View, Text, ScrollView, Pressable, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   GradientBackground,
   GlassSurface,
@@ -34,7 +33,6 @@ const QUICK_ACTIONS: QuickAction[] = [
 function LegacyDashboardScreen() {
   const { user, logout } = useAuth();
   const router = useRouter();
-  const insets = useSafeAreaInsets();
   const theme = useTheme();
 
   const displayName = user?.firstName || user?.phone || "کاربر نوابانک";
@@ -45,7 +43,7 @@ function LegacyDashboardScreen() {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
-          paddingTop: insets.top + 12,
+          paddingTop: 12,
           paddingBottom: 120,
         }}
       >
@@ -269,14 +267,13 @@ function HomeMetric({ icon, label, color }: { icon: React.ComponentProps<typeof 
 export default function DashboardScreen() {
   const { user } = useAuth();
   const router = useRouter();
-  const insets = useSafeAreaInsets();
   const theme = useTheme();
   const name = user?.firstName || "کاربر نوا";
   const initials = `${user?.firstName?.[0] ?? "ن"}${user?.lastName?.[0] ?? ""}`;
 
   return (
     <GradientBackground>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[homeStyles.content, { paddingTop: insets.top + 18, paddingBottom: 120 }]}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[homeStyles.content, { paddingTop: 18, paddingBottom: 120 }]}>
         <View style={homeStyles.header}>
           <View style={homeStyles.identity}>
             <GlassSurface radius="pill" intensity={55} style={homeStyles.avatar}><Text style={[homeStyles.avatarText, { color: theme.tint }]}>{initials}</Text></GlassSurface>

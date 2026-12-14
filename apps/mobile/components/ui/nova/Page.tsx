@@ -6,7 +6,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, type Edge } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { layout, spacing, useTheme } from "../../../theme";
 import { Typography } from "./Typography";
@@ -17,6 +17,7 @@ export interface NovaPageProps {
   children: React.ReactNode;
   scroll?: boolean;
   safeArea?: boolean;
+  edges?: Edge[];
   background?: React.ReactNode;
   style?: StyleProp<ViewStyle>;
   contentContainerStyle?: StyleProp<ViewStyle>;
@@ -40,12 +41,14 @@ export function NovaPage({
   children,
   scroll = true,
   safeArea = true,
+  edges,
   background = <PageBackground />,
   style,
   contentContainerStyle,
   keyboardShouldPersistTaps = "handled",
   testID,
 }: NovaPageProps) {
+  const resolvedEdges = edges ?? (safeArea ? (["top", "bottom"] as Edge[]) : ([] as Edge[]));
   const content = (
     <View testID={testID} style={[styles.content, style]}>
       {children}
@@ -54,7 +57,7 @@ export function NovaPage({
 
   if (!scroll) {
     return (
-      <SafeAreaView style={styles.safeArea} edges={safeArea ? ["top", "bottom"] : []}>
+      <SafeAreaView style={styles.safeArea} edges={resolvedEdges}>
         {background}
         {content}
       </SafeAreaView>
@@ -62,7 +65,7 @@ export function NovaPage({
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={safeArea ? ["top", "bottom"] : []}>
+    <SafeAreaView style={styles.safeArea} edges={resolvedEdges}>
       {background}
       <ScrollView
         contentContainerStyle={[styles.scrollContent, contentContainerStyle]}

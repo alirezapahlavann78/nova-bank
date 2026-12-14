@@ -18,17 +18,25 @@ export function DomainShell({
   icon,
   actions,
   testID,
+  inTab = false,
+  onBack,
 }: {
   title: string;
   subtitle: string;
   icon: NovaIconName;
   actions: DomainAction[];
   testID?: string;
+  inTab?: boolean;
+  onBack?: () => void;
 }) {
   const router = useRouter();
   return (
-    <NovaPage testID={testID}>
-      <PageHeader title={title} />
+    <NovaPage
+      testID={testID}
+      edges={inTab ? [] : undefined}
+      style={inTab ? { paddingBottom: 140 } : undefined}
+    >
+      <PageHeader title={title} onBack={onBack} />
       <CardSurface style={styles.intro}>
         <NovaIcon name={icon} size="lg" />
         <View style={styles.copy}>
@@ -53,10 +61,14 @@ export function DomainShell({
   );
 }
 
-export function PlaceholderScreen({ title, message }: { title: string; message: string }) {
+export function PlaceholderScreen({ title, message, inTab = false }: { title: string; message: string; inTab?: boolean }) {
+  const router = useRouter();
   return (
-    <NovaPage>
-      <PageHeader title={title} />
+    <NovaPage
+      edges={inTab ? [] : undefined}
+      style={inTab ? { paddingBottom: 140 } : undefined}
+    >
+      <PageHeader title={title} onBack={() => router.back()} />
       <CardSurface style={styles.placeholder}>
         <NovaIcon name="information-circle-outline" size="lg" />
         <Typography variant="body" align="center" color="#64748B">{message}</Typography>
