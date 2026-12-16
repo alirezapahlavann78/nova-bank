@@ -2,7 +2,7 @@
 
 **Status:** AUTHORITATIVE — reconciles conflicting execution notes in `docs/ux/NOVA_EXECUTION_STATE.md` and the Wave 2 notes in `docs/ux/NOVA_UX_IMPLEMENTATION_PLAN.md`.
 **Date:** 2026-12-14
-**Current directive:** Sprint 4.1 Transactions explicitly authorized; §19 is the current handoff. Wave 2.1 BLOCKED / DEFERRED; 3.0/3.1/4.0 runtime/visual acceptance pending. Sprint 4.2 onward NOT_STARTED and not authorized.
+**Current directive:** Sprint 4.2 Categories & Cash Flow explicitly authorized; §20 is current. Categories source implemented; numerical Cash Flow BLOCKED by audited backend currency/period defects, safe navigation/count subset implemented. Wave2.1 BLOCKED/DEFERRED;3.0/3.1/4.0/4.1 runtime/visual pending. Sprint4.3+ NOT_STARTED, not authorized.
 **Repository:** `alirezapahlavann78/nova-bank`
 **Branch:** `arena/556e13bc-nova-bank`
 **HEAD (at handoff audit):** `e41383f6750d04ec216f698e6d014de0481ede5c` ("test") — clean working tree before this task.
@@ -51,7 +51,7 @@ Resolution:
 | 1 | Design System Foundation | PARTIAL (evidence gap) | Design-system source/components exist (`components/ui/nova/*`, tokens, DomainShell/GlobalHeader). No dedicated Wave 1 verification report in repo. Prior PASS claimed by handoff; not re-verified end-to-end in this session. |
 | 2 | Navigation / IA | PARTIAL (interactive runtime unverified) | Source + automated checks now satisfy navigation/route structure; Expo Web route-load smoke performed. Interactive tab/active-state/back/profile/notification runtime not browser-verified in this environment. |
 | 3 | Home | PARTIAL — Sprints 3.0/3.1 source implemented | Audited financial previews implemented; automated checks pass; runtime/visual/user acceptance unverified. Sprint 4.0 separately authorized. |
-| 4 | Money | PARTIAL — Sprints 4.0/4.1 source implemented | Accounts/cards + transaction reads/description edit; financial writes blocked by audited backend defects; runtime/visual pending; Sprint 4.2+ NOT_STARTED. |
+| 4 | Money | PARTIAL — 4.0/4.1 + safe4.2 subset | Categories and period/count navigation source implemented; numerical Cash Flow BLOCKED, runtime/visual pending; Sprint4.3+ NOT_STARTED. |
 | 5 | Pay | NOT_STARTED | Canonical pay routes exist; send/history re-export legacy screens; transfer/templates/beneficiaries/scheduled are placeholders. |
 | 6 | Grow | NOT_STARTED | Canonical grow routes exist; many re-export legacy screens; no Wave 6 rebuild. |
 | 7 | Credit | NOT_STARTED | Canonical credit routes exist; many re-export legacy lending screens; no Wave 7 rebuild. |
@@ -94,8 +94,8 @@ Status legend: DONE / PARTIAL / BLOCKED / NOT_STARTED / UNVERIFIED / DEFERRED.
 ### Wave 3 — Home (PARTIAL, Sprints 3.0/3.1 implemented)
 - User explicitly authorized Sprints 3.0 and 3.1 while Wave 2.1 acceptance stays BLOCKED / DEFERRED. See §16/§17 for Home; §18/§19 for separately authorized 4.0/4.1. Runtime gates remain pending.
 
-### Wave 4 — Money (PARTIAL — 4.0/4.1 source implemented)
-- Accounts/cards and transaction reads/description edit implemented in §18/§19; transaction financial writes blocked by audited backend integrity gaps. Sprint4.2+ categories/cash-flow/reports/bank connections NOT_STARTED; no roadmap changes.
+### Wave 4 — Money (PARTIAL — 4.0/4.1 and safe4.2 source)
+- Accounts/cards and transaction reads/description edit implemented in §18/§19; transaction financial writes blocked by audited backend integrity gaps. Categories and safe Cash Flow period/count subset in§20; financial Cash Flow BLOCKED; Sprint4.3+ reports/bank connections NOT_STARTED. No roadmap changes.
 
 ### Wave 5 — Pay (NOT_STARTED)
 - Feature areas: send/transfer/beneficiaries/templates/scheduled/history/detail. `send` and `history` re-export legacy payment screens; others are placeholders.
@@ -765,3 +765,103 @@ Implementation `341dfa4b492c68ba7f6d48a19c11ba10f37e1147`
 merge `eec22c13d4c151ca4e46877288d6b8b61e08f962`. No direct main push/branch switch.
 Publication is not runtime/visual acceptance. Sprint4.2 not started or automatically ready;
 requires explicit authorization. Runtime/visual/security/financial mutation blockers remain open.
+
+
+## 20. Sprint4.2 — Categories & Cash Flow (2026-12-14)
+
+### Authorization, inspection and status
+Only4.2 authorized; baseline5e4a415 / clean tree, same branch. Fixed10Waves/26Sprints.
+Categories SOURCE IMPLEMENTED; Cash Flow safe subset SOURCE IMPLEMENTED, numerical Cash Flow
+BLOCKED; overall PARTIAL, not production-complete. Sprint4.3+ NOT_STARTED. Wave2.1 BLOCKED/
+DEFERRED;3.0/3.1/4.0/4.1 runtime/visual acceptance pending. No gates waived.
+Initial source/doc inspection covered board/state/4.1+Home audits, Category/Transaction/Report
+controllers/services/DTOs/models/JWT/main validation, reports tests, mobile Home/money/transactions/
+shared Nova UI/hooks/transport/localization/date/currency utilities. Compared MONEY-008/009 in
+original page specification: unavailable charts/totals allowed; broad report VERIFIED labels
+were rejected as currency-safety evidence. Audit BEFORE code:
+`docs/ux/NOVA_CATEGORIES_CASH_FLOW_CONTRACT_AUDIT.md`.
+
+### Verified contracts / financial blocker
+GET `/categories` returns full owned list, including inactive, excluding null-owner system rows;
+mobile validates UUID/owner/duplicates, bilingual names, icon allowlist/unknown fallback and type.
+Complete-list type filtering only; separate income/expense and unknown groups. No query search,
+tags/detail/edit/delete; POST exists but partial server validation and original formN/A: not exposed.
+Category list has no counts/totals/percentages; no fake zero, no request-per-category.
+
+GET `/transactions?page=1&limit=20&fromDate&toDate` used ONLY for validated server total record
+count including transfers; no summing20rows or money inference. Category/type/date route queries
+forward to existing4.1 API filters, reset pagination, preserve category selection via route params.
+Cash Flow applied period also URL-backed for return navigation; custom drafts do not alter data
+until validation. Reuses stale/session/focus/deadline protection. GET categories once per screen,
+no new cache/query dependency or redundant per-row queries.
+
+Reports income-expense ignores date queries, sums mixed currency and groups UTC Gregorian months;
+trends sums currencies in UTC days; overview/category-breakdown/by-category sum mixed amounts,
+percentages unsafe, category joins not owner scoped. No unsafe report endpoints called. Income/
+expense/net/trend/weighted category and financial comparison explicitly unavailable. Previous
+same-length date range links are browsing only, NOT financial comparison. All current links/counts
+share one selected range; shown category list is ALL owned categories, not claimed period spending.
+Defect/financial implications/required future currency+timezone+completeness+owner-safe report
+contract recorded in audit; no speculative backend/schema or client aggregate fix.
+
+### Localization / design / limitations
+Jalali presentation and date validation1402–1499, Asia/Tehran inclusive day bounds, Saturday-week;
+current week/month/three-month presets through selected today, last month complete. Refresh can
+re-anchor presets; custom range remains explicit. Tests cover Nowruz/leap/Tehran-midnight.
+Persian first and digits/RTL; English labels/names/LTR via existing auth user.locale on new pages.
+Legacy transaction screens/shared controls remain primarily Persian (not globally redesigned).
+No currency assumption/FX/money totals/null->zero/mock chart/official bank claim or new bank API.
+NovaPage/PageHeader/surfaces/buttons/inputs/icon/skeleton/states/tokens reused; no new visual system,
+primary tabs/global header/redirects unchanged. No font-scale/overflow/native/visual acceptance
+claimed. Existing profile startup behavior unchanged, owned category response unpaginated.
+
+### Exact files changed
+- `apps/mobile/app/money/cash-flow.tsx`
+- `apps/mobile/app/money/categories.tsx`
+- `apps/mobile/app/money/transactions.tsx`
+- `apps/mobile/components/features/categoriesCashFlow/CashFlowScreen.tsx`
+- `apps/mobile/components/features/categoriesCashFlow/CategoriesScreen.tsx`
+- `apps/mobile/components/features/categoriesCashFlow/CategoryRows.tsx`
+- `apps/mobile/components/features/categoriesCashFlow/MoneyInsightsUI.tsx`
+- `apps/mobile/components/features/transactions/TransactionList.tsx`
+- `apps/mobile/hooks/useCategoriesCashFlow.ts`
+- `apps/mobile/package.json`
+- `apps/mobile/services/categoriesCashFlow.ts`
+- `apps/mobile/tests/categories-cash-flow.test.mjs`
+- `apps/mobile/utils/categoriesCashFlow.ts`
+- `apps/mobile/utils/homeFinance.ts`
+- `docs/NOVA_MASTER_EXECUTION_BOARD.md`
+- `docs/ux/NOVA_CATEGORIES_CASH_FLOW_CONTRACT_AUDIT.md`
+- `docs/ux/NOVA_EXECUTION_STATE.md`
+- `tools/local-runtime/README.md`
+- `tools/local-runtime/specs/categories-cash-flow.spec.cjs`
+
+Deleted: none. No backend/schema/dependency/lockfile changes or direct Prisma/DB operations.
+
+### Automated and actual evidence
+| Check | Actual result |
+|---|---|
+| `corepack pnpm --filter @nova-bank/mobile test:categories-cash-flow` | exit0,15/15; no prior dedicated Category suite found; models/complete-list type filtering/owner/privacy/unsafe totals rejection/currencies/periods/URL/Jalali/null/malformed/empty/error/retry/cancel tests |
+| `test:transactions` | exit0,15/15 |
+| `test:accounts-cards` | exit0,12/12 |
+| `test:home` | exit0,27/27 |
+| `test:wave0` | exit0,35baseline routes/IA/contracts |
+| Mobile `typecheck` | final exit0; initial exit2 type inference fixed by typed CategoryRecord map return |
+| Mobile `lint` | exit0,0errors/35existing warnings |
+| `git diff --check` | exit0 |
+| Playwright4.2 `--list` | exit0,6cases /390×844 and430×932, discovery only |
+| Playwright4.2 `--grep 'failed read'` | exit1,2launch failures before interaction: missing installed Edge; no download retry |
+| Restarted Expo preview0.0.0.0:8081 +4route shells | categories/cash-flow/filtered-transactions/Home HTTP200, bundle compile; NOT browser/auth/visual acceptance |
+
+Tests execute production pure models/lifecycle and structural source assertions, not rendered UI
+or actual report service correctness. Browser fixture tests require legitimate captured auth;
+no fake token injection. Existing shadow/pointerEvents/DevTools-network warnings remain.
+API tests/Prisma validation not rerun: no backend/schema changes. Real API/DB/authorized test users
+not configured/proven; native/browser flows, screenshots, cross-user isolation and actual dates/
+count/Back/selected-state/English+Persian/font/overflow review remain UNVERIFIED. Manual acceptance
+and commands updated in `tools/local-runtime/README.md`; browser history Back not in-app-back proof.
+
+### Publication / next planned sprint
+Pending implementation commit/push/PR merge confirmation. Sprint4.3 Reports & Bank Connections
+is next planned only, NOT_STARTED and not automatically authorized. Numerical4.2 financial blocker
+must remain explicit; publication or passing models do not close it or runtime acceptance.

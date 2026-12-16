@@ -17,11 +17,11 @@ import {
   type TransactionFilters,
 } from "../../../utils/transactions";
 import { TransactionStateView, TransactionSummary } from "./TransactionUI";
-export function TransactionList({ initialAccount = "" }: { initialAccount?: string }) {
+export function TransactionList({ initialFilters = EMPTY_FILTERS }: { initialFilters?: TransactionFilters }) {
   const router = useRouter();
   const [filters, setFilters] = useState<TransactionFilters>({
     ...EMPTY_FILTERS,
-    accountId: initialAccount,
+    ...initialFilters,
   });
   const [draft, setDraft] = useState(filters);
   const [page, setPage] = useState(1);

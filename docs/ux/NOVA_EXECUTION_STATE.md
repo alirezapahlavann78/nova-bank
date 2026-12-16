@@ -7,7 +7,7 @@
 ## Current reconciled state (2026-12-14)
 
 - Branch: `arena/556e13bc-nova-bank`
-- Baseline for Sprint 4.1: `17b0ca7116b008c69ebc3c3044d4312f52560c4c` (clean worktree at inspection)
+- Baseline for Sprint4.2: `5e4a415628c2d7d560ba595ddf2aed34f31011aa` (clean worktree at inspection)
 - Fixed roadmap: Waves 0–9 (no new waves/sprints)
 - Wave 0: DONE (prior verification report: `docs/ux/NOVA_WAVE_0_VERIFICATION.md`)
 - Wave 1: PARTIAL (source present; no dedicated verification report)
@@ -17,7 +17,8 @@
 - Sprint 3.1: SOURCE IMPLEMENTED; automated checks PASS; runtime/visual/user acceptance PARTIAL / UNVERIFIED.
 - Sprint 4.0: SOURCE IMPLEMENTED; runtime/visual acceptance pending.
 - Sprint 4.1: SOURCE IMPLEMENTED safe subset; financial mutations blocked by audited backend defects; runtime/visual pending.
-- Wave 4: PARTIAL; Sprint 4.2+ NOT_STARTED, not authorized.
+- Sprint4.2: PARTIAL — Categories source + safe Cash Flow count/period navigation implemented; numerical Cash Flow BLOCKED by backend currency/period defects, runtime/visual pending.
+- Wave4: PARTIAL; Sprint4.3+ NOT_STARTED, not authorized.
 - Waves 5–9: NOT_STARTED
 
 ## Deferred Wave 2 acceptance gate (not waived by Sprint 3.0 authorization)
@@ -91,7 +92,7 @@ Sprint4.1 NOT_STARTED and not automatically ready. Implementation `cb691b3` publ
 `56ff6317aae83a689108071ab7a306a89765dcee`; publication does not imply runtime acceptance.
 
 
-## Sprint 4.1 — Transactions (current handoff)
+## Sprint 4.1 — Transactions (historical handoff)
 Only4.1 explicitly authorized. Fixed10Waves/26Sprints. SOURCE IMPLEMENTED safe subset /
 acceptance PARTIAL: paginated owned list/detail, Jalali grouping, server account/category/type/date
 filters, reset/page guards, Home/detail/account navigation, confirmed description-only Zod edit.
@@ -112,3 +113,24 @@ No backend/schema/dependency changes.2.1 BLOCKED/DEFERRED;3.0/3.1/4.0 runtime/vi
 Implementation `341dfa4b492c68ba7f6d48a19c11ba10f37e1147` pushed; PR #9 confirmed MERGED
 as `eec22c13d4c151ca4e46877288d6b8b61e08f962`. Publication is not runtime acceptance.
 Sprint4.2 NOT_STARTED; no automatic readiness/authorization.
+
+
+## Sprint4.2 — Categories & Cash Flow (current handoff)
+Explicitly authorized4.2 only; fixed10Waves/26Sprints. PARTIAL, not full numerical Cash Flow
+production completion. Categories owned list/bilingual names/allowlisted icons/income-expense
+filter/unknown types/selection-on-return source implemented. No search/tags/category writes.
+Cash Flow: Jalali Saturday-week/month/previous-month/three-month/custom ranges; Tehran bounds,
+URL-backed applied range, real server transaction count and same-period category/type transaction
+navigation; skeleton/loading/error/retry/empty/partial/unavailable states. No report money fetched.
+Audit `NOVA_CATEGORIES_CASH_FLOW_CONTRACT_AUDIT.md` documents currency-mixed aggregates, UTC
+buckets and ignored date queries in income-expense; numerical overview/net/chart/weighted categories/
+financial comparison BLOCKED. Required future backend contract correction documented, NOT implemented.
+No client monetary sums, FX, null->zero, fabricated chart or bank settlement/provider claims.
+15 new category/cash-flow +15transaction+12accounts/cards+27Home tests PASS; Wave0(35routes),
+typecheck/lint(0errors35warnings)/diff-check exit0. Browser6cases discovered;2launches fail before
+interaction (missing Edge); no download retried/screenshots/runtime/visual/cross-user proof.4fresh
+route-shell200/bundle compile only. Native/back/English+Persian visual/large-font checks remain pending.
+Exact files/commands/limitations/publication in master board§20. No backend/schema/dependency changes;
+no Prisma/DB direct access. Wave2.1 BLOCKED/DEFERRED;3.0/3.1/4.0/4.1 acceptance gates unchanged.
+Publication pending. Next planned4.3 Reports & Bank Connections requires explicit authorization;
+NOT_STARTED and not automatically ready; numerical4.2 blocker remains open.

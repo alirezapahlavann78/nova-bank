@@ -170,3 +170,19 @@ flows should exist: backend financial consistency gaps are documented in the 4.1
 No category management, cash-flow or report work is included. Review long descriptions, RTL masks,
 large fonts, wrapping/overflow/touch targets, global header/back and six tabs at both sizes.
 Use disposable authorized records only. Never store session/financial reports in Git.
+
+## Sprint 4.2 — Categories & Cash Flow (PARTIAL / pending acceptance)
+Run `npx --no-install playwright test specs/categories-cash-flow.spec.cjs` after legitimate login
+capture and API setup. Six cases discovered; two selected launches (both viewports) failed before
+interaction because installed Edge is missing. No downloads retried, screenshots or visual PASS.
+Fixtures cover UI requests only, not real API/auth isolation. Browser history Back is NOT in-app
+PageHeader back proof. Manual gates at390×844/430×932: owned/foreign/system-null category behavior,
+empty/error/retry, long bilingual category names/icons, type selection and selected row on return;
+period/type/category query forwarding and page reset, Jalali Nowruz/leap/month/Saturday week/
+Tehran-midnight/custom invalid ranges, URL-backed applied period restoration, session switch and
+late requests, count0 vs unavailable money, count partial-data state, no unsafe report requests.
+Verify Persian/English auth locale, RTL/LTR, fonts/large text/wrapping/no horizontal overflow,
+button touch targets, global header/six tabs and in-app back on device/browser. Full numerical cash
+flow/trends/weighted category/comparison cannot be accepted until backend currency-safe contracts
+are corrected (see4.2 audit). Never use client transaction sums to close this blocker. No category
+mutations/tags/report module/bank connections were added. Real backend two-user proof remains pending.
