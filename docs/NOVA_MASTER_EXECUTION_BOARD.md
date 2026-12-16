@@ -661,5 +661,8 @@ Deleted: none.
 - API/Prisma tests not run: no backend/schema change; no configured real API/DB/auth established.
 
 ### Publication
-Pending implementation commit/push/PR merge confirmation. Sprint4.1 not automatically ready;
+Implementation `cb691b3` (`feat(mobile): implement accounts and cards`) pushed on the current branch.
+[PR #7](https://github.com/alirezapahlavann78/nova-bank/pull/7) confirmed MERGED via gh;
+merge `56ff6317aae83a689108071ab7a306a89765dcee`. No branch switch/direct main push.
+Publication does not resolve acceptance gaps. Sprint4.1 not automatically ready;
 requires explicit authorization and unresolved runtime/security acceptance review.
