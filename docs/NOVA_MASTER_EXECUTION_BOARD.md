@@ -593,6 +593,9 @@ contract. No persistent cache, no silent stale-data reuse. Inherited profile sta
 fetch unchanged. Category metadata intentionally omitted pending independent ownership assurance.
 Wave 4 not ready for automatic progression; this sprint's acceptance remains PARTIAL.
 
-Publication at implementation snapshot: pending. Required commit message
-`feat(mobile): implement financial command center`; standing workflow is push current branch + PR
-merge to main. Confirmed publication will be recorded after GitHub reports success, not inferred.
+Publication confirmed: commit `b3c0ffe386f2b7ab45ede871f84b06d1b4e9ca21`
+(`feat(mobile): implement financial command center`) pushed on the current branch and merged
+into `main` through [PR #5](https://github.com/alirezapahlavann78/nova-bank/pull/5).
+`gh pr view 5 --json state,mergeCommit,url` confirmed `MERGED`, merge commit
+`7942a139e692e3693346a8eef40176bf051397fc`. No direct main push, force push or branch switch.
+This documentation follow-up records the confirmed implementation publication, not runtime acceptance.

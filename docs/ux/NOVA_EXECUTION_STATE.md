@@ -68,4 +68,6 @@ Home tests 27/27, Wave 0 smoke, typecheck, lint (0 errors/35 warnings), diff che
 Expo bundle + 6 route-shell responses verified only. Runtime/visual and real API/auth isolation
 remain UNVERIFIED. Wave 2.1 BLOCKED / DEFERRED; Sprint 3.0 acceptance still pending.
 Wave 4 NOT_STARTED and not automatically ready. Full file ledger/commands/debt/publication:
-master board §17. Publication pending at implementation snapshot; no backend/schema changes.
+master board §17. Implementation `b3c0ffe` pushed and confirmed merged via
+[PR #5](https://github.com/alirezapahlavann78/nova-bank/pull/5), merge `7942a13`.
+No backend/schema changes. Publication does not change PARTIAL acceptance or authorize Wave 4.
