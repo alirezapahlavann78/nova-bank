@@ -10,6 +10,7 @@ test('Home foundation: real session, five contextual entry points and truthful a
   await expect(page.getByTestId('home-foundation')).toBeVisible();
   await expect(page.getByTestId('home-welcome')).toContainText('به نوا خوش آمدید');
   await expect(page.getByTestId('home-financial-unavailable')).toContainText('به معنی صفر بودن موجودی یا نبود تراکنش نیست');
+  for (const section of ['accounts', 'recent-transactions', 'goals', 'credit-preview', 'cash-flow-unavailable', 'budgets-unavailable', 'wealth-unavailable']) await expect(page.getByTestId(`home-${section}`)).toBeAttached();
   await expect(page.getByRole('tab')).toHaveCount(6);
   await expect(page.getByTestId('home-shortcuts').getByRole('button')).toHaveCount(5);
   await expect(page.getByTestId('home-loading')).toHaveCount(0, { timeout: 20000 });

@@ -2,7 +2,7 @@
 
 **Status:** AUTHORITATIVE — reconciles conflicting execution notes in `docs/ux/NOVA_EXECUTION_STATE.md` and the Wave 2 notes in `docs/ux/NOVA_UX_IMPLEMENTATION_PLAN.md`.
 **Date:** 2026-12-14
-**Current directive:** Sprint 3.0 Home Foundation explicitly authorized by user despite deferred Wave 2 acceptance. §16 is the current handoff; earlier no-Wave-3 gates are historical, not a claim that Wave 2 passed.
+**Current directive:** Sprint 3.1 Financial Command Center explicitly authorized. §17 is the current handoff. Wave 2.1 stays BLOCKED / DEFERRED and Sprint 3.0 runtime/visual acceptance stays pending. Earlier no-Wave-3 gates are historical; Wave 4 is not started.
 **Repository:** `alirezapahlavann78/nova-bank`
 **Branch:** `arena/556e13bc-nova-bank`
 **HEAD (at handoff audit):** `e41383f6750d04ec216f698e6d014de0481ede5c` ("test") — clean working tree before this task.
@@ -50,7 +50,7 @@ Resolution:
 | 0 | Contract / Trust Stabilization | DONE (prior report) | Verified by `NOVA_WAVE_0_VERIFICATION.md` + smoke/typecheck/lint/build/tests recorded there; smoke still passes now. Runtime device verification was previously Web-only. |
 | 1 | Design System Foundation | PARTIAL (evidence gap) | Design-system source/components exist (`components/ui/nova/*`, tokens, DomainShell/GlobalHeader). No dedicated Wave 1 verification report in repo. Prior PASS claimed by handoff; not re-verified end-to-end in this session. |
 | 2 | Navigation / IA | PARTIAL (interactive runtime unverified) | Source + automated checks now satisfy navigation/route structure; Expo Web route-load smoke performed. Interactive tab/active-state/back/profile/notification runtime not browser-verified in this environment. |
-| 3 | Home | PARTIAL — Sprint 3.0 source implemented | Explicit limited authorization; automated checks pass; interactive/visual/user acceptance unverified. Sprint 3.1 NOT_STARTED. |
+| 3 | Home | PARTIAL — Sprints 3.0/3.1 source implemented | Audited financial previews implemented; automated checks pass; runtime/visual/user acceptance unverified. Wave 4 NOT_STARTED. |
 | 4 | Money | NOT_STARTED | Canonical money routes exist mostly as structural placeholders/re-exports; full feature set not implemented. |
 | 5 | Pay | NOT_STARTED | Canonical pay routes exist; send/history re-export legacy screens; transfer/templates/beneficiaries/scheduled are placeholders. |
 | 6 | Grow | NOT_STARTED | Canonical grow routes exist; many re-export legacy screens; no Wave 6 rebuild. |
@@ -91,8 +91,8 @@ Status legend: DONE / PARTIAL / BLOCKED / NOT_STARTED / UNVERIFIED / DEFERRED.
 - Runtime NOT verified (environment limitation): interactive browser tap-based tab switching, visible active-tab state, profile tap navigation, notifications tap navigation, real back-navigation behavior, authenticated/unauthenticated runtime session transitions, and client-side redirect visual confirmation. Expo Web export (`expo export --platform web`) did not complete a verifiable export artifact in this environment (command exited 0 quickly without producing export output). No device/emulator available.
 - Status decision: PARTIAL (not BLOCKED on code; blocked only on interactive runtime/browser verification).
 
-### Wave 3 — Home (PARTIAL, Sprint 3.0 only)
-- User explicitly authorized Home Foundation while Wave 2.1 acceptance stays BLOCKED / DEFERRED. See §16. Sprint 3.1 remains NOT_STARTED.
+### Wave 3 — Home (PARTIAL, Sprints 3.0/3.1 implemented)
+- User explicitly authorized Sprints 3.0 and 3.1 while Wave 2.1 acceptance stays BLOCKED / DEFERRED. See §16 historical foundation and §17 current financial previews. Wave 4 remains NOT_STARTED.
 
 ### Wave 4 — Money (NOT_STARTED)
 - Feature areas: accounts/cards/transactions/cash-flow/categories/reports/connected-banks. Canonical placeholder routes exist for unbuilt screens; reports re-exports existing analytics.
@@ -456,3 +456,143 @@ in place for compatibility; future cleanup is not part of this sprint. Profile r
 startup profile fetch by design to support explicit Home recovery; a shared cache could be assessed
 later, not introduced as a new architecture here. No cross-domain feature implementation authorized.
 Do not start Sprint 3.1 automatically; source readiness does not replace runtime/visual/user acceptance.
+
+
+## 17. Sprint 3.1 — Financial Command Center implementation & verification
+
+### Authorization and evidence levels
+Explicit user authorization for **Sprint 3.1 only**, fixed **10 Waves / 26 Sprints** unchanged.
+Initial branch `arena/556e13bc-nova-bank`, HEAD `040ccbe8520275d863eabbfda6d24944174e4ebd`,
+clean working tree. Inspected recent history, entire Home foundation, header/navigation, tokens,
+states/formatters, auth/DTO/schema/service/controller contracts and tests before implementation.
+No user work discarded or branch switched. No backend/schema/financial-logic changes.
+
+- Sprint 3.1: **SOURCE IMPLEMENTED / AUTOMATED CHECKS PASS / ACCEPTANCE PARTIAL**.
+- Real API/auth/two-user browser runtime: **UNVERIFIED**, not claimed from source audit.
+- Visual QA/user acceptance: **UNVERIFIED** at 390×844 and 430×932.
+- Wave 2.1: **BLOCKED / DEFERRED**. Sprint 3.0 runtime/visual acceptance still pending.
+- Wave 4 onward: **NOT_STARTED**, no automatic readiness or authorization.
+
+### Mandatory contract inventory (created before dashboard data implementation)
+Full request/response, ownership, authoritative/derived semantics and per-domain state inventory:
+`docs/ux/NOVA_HOME_FINANCIAL_CONTRACT_AUDIT.md`.
+VERIFIED here means source implementation/contract/ownership confirmed, NOT live API acceptance.
+
+| Domain | Classification and Home decision |
+|---|---|
+| Accounts | VERIFIED ledger records; GET /accounts, active user-owned records; per-account balance/currency, optional provider and type/status. No available-funds/bank-sync claim |
+| Cards | VERIFIED active records; not fetched (out of dashboard scope), no full cards module |
+| Recent transactions | VERIFIED bounded read; GET /transactions?page=1&limit=5, user-filtered, date-desc. No status contract; category metadata not shown because independent ownership is not verified |
+| Goals | VERIFIED internal progress records; GET /goals, user+active filter; backend supplied current/target/percentage, no client monetary/progress aggregation |
+| Loans | VERIFIED list subset; GET /loans, user-filtered, product included. Per-loan remaining balance/currency only, no application/installments read from list |
+| Reports/cash flow | PARTIAL: sums omit currency segregation and some response period/currency metadata. Not fetched; honest unavailable link |
+| Budgets | PARTIAL: calculateSpent filters user/date/category but not currency. Not fetched; progress unavailable, no mixed-currency figure |
+| Official credit | PARTIAL internal score, external official provider UNAVAILABLE. Not fetched; explicit disclaimer |
+| Investment/wealth | PARTIAL/mock-backed valuations; real market pricing UNAVAILABLE. PortfolioService injects MockMarketDataProvider. Not fetched |
+| Available total/net worth/bank sync | UNAVAILABLE: no verified currency-aware authoritative contract. No client sum or conversion; local receipt time never described as bank sync |
+
+### Composition and financial integrity
+Canonical Home retains welcome, shortcuts, one existing profile hook and global header integration.
+New focused components: overview, accounts, recent transactions, goals, individual loans and
+unavailable cash-flow/budget/wealth sections. Reuses NovaPage, SectionHeader, CardSurface,
+Typography, MoneyAmount, ProgressBar, LoadingState, ErrorState, EmptyState, Button and tokens.
+No palette/typography overhaul; welcome remains the only selectively glass Home section.
+
+`homeDashboard` service delegates to existing account/goal/loan services and the verified transaction
+read. `useHomeDashboard` owns one resource instance per endpoint; accounts shared across overview
+and list, not refetched by each component. Existing effect/state strategy, no query library/new cache.
+Refresh on Home focus and explicit per-section retry; blur/unmount/session changes stop late delivery.
+Token+owner+attempt guards prevent old results from being displayed. Independent failures do not
+suppress successful sections; 15-second deadline; retries hide previous values. No raw API error leakage.
+No new profile hook/request duplication beyond inherited Sprint 3.0 profile behavior.
+
+Runtime parsers check list envelope, unique IDs and exact userId ownership before publishing any
+financial rows. Missing/invalid/noninteger/unsafe amounts stay unavailable, never coerced to zero.
+Account balances remain signed; transaction magnitudes must be nonnegative and use backend type
+for +/-/unsigned transfer display (negative legacy magnitude is unavailable, not abs-converted).
+Supported API currencies IRT/USD/EUR remain separate; IRT means Toman. Formatter can explicitly
+label IRR as Rial without conversion, but no IRR is invented/accepted from the current API schema.
+No client balance/income/expense/wealth sums. Goal percentage comes from backend only; null amounts
+suppress percentage, no fabricated 0% bars. Enum allowlists handle unknown/prototype names safely.
+
+Bounds: three account/goal/loan previews, five transactions. Overview may count active records from
+successful complete account response, not connected-bank count or wealth. Empty only after successful
+empty response. Unavailable contracts show reason and existing destination. Account/transaction
+routes remain Wave 4 placeholders; UI explicitly says their detail pages are in preparation.
+Financial rows contain no hard-coded sample values. Local tests use clearly isolated fixtures only.
+
+Persian numeric strings passed into canonical MoneyAmount avoid its default English numeric formatting;
+new narrow formatter rejects unknown currencies instead of shared legacy USD fallback/rounding.
+Jalali date/receipt formatting explicitly Persian digits and Asia/Tehran, missing dates unavailable.
+Same RTL shell, max width, wrapping amounts and bottom clearance as foundation; no horizontal list,
+fixed-width financial cards, hard-coded left/right coordinates or new navigation system.
+Actual clipping/overflow/safe-area/font-scale appearance requires real browser review.
+
+### Tests and actual results
+| Command | Result |
+|---|---|
+| `corepack pnpm --filter @nova-bank/mobile test:home` | exit 0; 27/27 tests (11 foundation + 16 finance); parsing, ownership, mixed currencies/no totals, null/invalid values, signs, Jalali, loading/empty/error/retry, deadlines/cancellation, unknown enums, section/state composition and route/source assertions |
+| `corepack pnpm --filter @nova-bank/mobile test:wave0` | exit 0; 35 baseline routes + canonical IA/contracts |
+| `corepack pnpm --filter @nova-bank/mobile typecheck` | exit 0 after discriminated-state type correction |
+| `corepack pnpm --filter @nova-bank/mobile lint` | exit 0; 0 errors, 35 warnings (includes existing generated Expo declaration warning) |
+| `git diff --check` | exit 0 |
+| `(cd tools/local-runtime && npx --no-install playwright test --list)` | exit 0; 48 cases in 3 files, discovery only |
+| `(cd tools/local-runtime && npx --no-install playwright test specs/home-command-center.spec.cjs --project=390x844 --grep 'independent error')` | exit 1 before interaction; installed Edge missing at /opt/microsoft/msedge/msedge |
+| `CI=1 BROWSER=none corepack pnpm --filter @nova-bank/mobile exec expo start --web --port 8081 --host lan` | fresh server on 0.0.0.0:8081; bundle compiles. No interactive proof |
+| Python urllib GET `/home,/dashboard,/money/accounts,/money/transactions,/grow/goals,/credit/loans` | exit 0; 6/6 HTTP 200 route shells only |
+
+Initial typecheck caught non-discriminated status union; split into literal-state variants and reran
+successfully. After formatting, one structural assertion failed on optional arrow parentheses; made
+assertion formatting-tolerant and reran. Added malformed enum regression, observed exit 1 (unexpected
+prototype string retained); added enum allowlists, reran 27/27. No backend defect fix hidden in UI.
+Backend currency-aggregation gaps were documented, not changed or silently presented as correct.
+No new server bundle error observed; existing shadow/pointerEvents deprecation and DevTools network
+fallback warnings remain. No browser download retried; no screenshot or interactive PASS fabricated.
+API tests and Prisma validation not rerun: no backend/schema changes; local env files absent and
+existing API/DB/account/Prisma setup unresolved. Source ownership checks are not live auth isolation.
+Unit tests execute production pure models; composition assertions are structural, NOT React UI execution.
+
+### Files changed
+Created:
+- `apps/mobile/components/features/home/HomeFinanceSection.tsx`
+- `apps/mobile/components/features/home/HomeFinancialOverview.tsx`
+- `apps/mobile/components/features/home/HomeAccountsSection.tsx`
+- `apps/mobile/components/features/home/HomeRecentTransactions.tsx`
+- `apps/mobile/components/features/home/HomeGoalsSection.tsx`
+- `apps/mobile/components/features/home/HomeCreditPreview.tsx`
+- `apps/mobile/components/features/home/HomeUnavailableSections.tsx`
+- `apps/mobile/hooks/useHomeDashboard.ts`
+- `apps/mobile/services/homeDashboard.ts`
+- `apps/mobile/utils/homeFinance.ts`
+- `apps/mobile/tests/home-finance.test.mjs`
+- `docs/ux/NOVA_HOME_FINANCIAL_CONTRACT_AUDIT.md`
+- `tools/local-runtime/specs/home-command-center.spec.cjs`
+Modified:
+- `apps/mobile/app/(tabs)/home.tsx`
+- `apps/mobile/package.json`
+- `apps/mobile/tests/home-foundation.test.mjs`
+- `tools/local-runtime/specs/home-foundation.spec.cjs`
+- `tools/local-runtime/README.md`
+- `docs/NOVA_MASTER_EXECUTION_BOARD.md`
+- `docs/ux/NOVA_EXECUTION_STATE.md`
+Deleted: none. No project dependencies, lockfiles, API or schema changes.
+
+### Remaining limitations / local acceptance / publication
+Follow `tools/local-runtime/README.md` local API/DB setup and real login capture. In PowerShell:
+`cd tools/local-runtime; npx --no-install playwright test specs/home-foundation.spec.cjs specs/home-command-center.spec.cjs`.
+Both viewport projects must execute. Six new fixture-state cases require real auth/profile but
+intercept dashboard reads: they test UI states, not production financial service correctness.
+Real-data Home cases, two-user ownership/session/logout, focus refresh, individual retry, signed
+amounts, large fonts, screenshot/layout/console review remain mandatory and unverified.
+
+Technical debt: backend currency-safe summaries/budget spend, verified market/official-credit/bank
+sync contracts unavailable; no endpoints added to work around them. Existing transport does not
+abort timed-out requests; late delivery is suppressed. Account/goal/loan endpoints are unpaginated,
+so returned lists are bounded visually but full lists fetched; pagination needs a future approved
+contract. No persistent cache, no silent stale-data reuse. Inherited profile startup/Home duplicate
+fetch unchanged. Category metadata intentionally omitted pending independent ownership assurance.
+Wave 4 not ready for automatic progression; this sprint's acceptance remains PARTIAL.
+
+Publication at implementation snapshot: pending. Required commit message
+`feat(mobile): implement financial command center`; standing workflow is push current branch + PR
+merge to main. Confirmed publication will be recorded after GitHub reports success, not inferred.
