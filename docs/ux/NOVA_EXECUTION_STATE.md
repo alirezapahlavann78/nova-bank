@@ -15,7 +15,8 @@
 - Wave 2: PARTIAL / acceptance BLOCKED (mobile automated checks pass; mandatory interactive journeys unverified). Not DONE; user separately authorized Sprint 3.0 and now Sprint 3.1.
 - Sprint 3.0: SOURCE IMPLEMENTED; automated checks PASS; acceptance PARTIAL (runtime/visual/user acceptance unverified).
 - Sprint 3.1: SOURCE IMPLEMENTED; automated checks PASS; runtime/visual/user acceptance PARTIAL / UNVERIFIED.
-- Waves 4–9: NOT_STARTED
+- Wave 4: PARTIAL — Sprint 4.0 source implemented; runtime/visual unverified. Sprint 4.1+ NOT_STARTED.
+- Waves 5–9: NOT_STARTED
 
 ## Deferred Wave 2 acceptance gate (not waived by Sprint 3.0 authorization)
 
@@ -53,7 +54,7 @@ No visual QA or user acceptance recorded. Full file ledger/commands/defect fix/p
 Publication does not change the PARTIAL acceptance status or deferred Wave 2.1 gate.
 
 
-## Sprint 3.1 — Financial Command Center (current handoff)
+## Sprint 3.1 — Financial Command Center (historical handoff)
 
 Explicitly authorized after the historical Sprint 3.0 snapshot above; roadmap 10 Waves / 26 Sprints
 unchanged. Source implemented: shared account overview/ledger previews, latest five transactions,
@@ -71,3 +72,17 @@ Wave 4 NOT_STARTED and not automatically ready. Full file ledger/commands/debt/p
 master board §17. Implementation `b3c0ffe` pushed and confirmed merged via
 [PR #5](https://github.com/alirezapahlavann78/nova-bank/pull/5), merge `7942a13`.
 No backend/schema changes. Publication does not change PARTIAL acceptance or authorize Wave 4.
+
+
+## Sprint 4.0 — Accounts & Cards (current handoff)
+Explicit authorization supersedes historical no-Wave-4 notes ONLY for 4.0.
+Source implemented, acceptance PARTIAL: owned list/detail/create/edit/archive using existing
+JWT endpoints; masked identifiers, no bank blocking or invented provider/holder/expiry support.
+Contract audit: `NOVA_ACCOUNTS_CARDS_CONTRACT_AUDIT.md`; master board §18 contains exact files.
+12 module tests and 27 Home tests PASS; Wave0 35 baseline routes PASS; typecheck exit0;
+lint exit0 (35 warnings); diff check exit0. Browser launch exit1: missing installed Edge,
+no download retried, no screenshots or runtime/visual acceptance claimed. Backend/DB/auth
+and real writes/two-user isolation remain unverified. Server validation wiring gap documented,
+not repaired by client validation. No backend/schema/dependency changes.
+Wave2.1 BLOCKED/DEFERRED; 3.0/3.1 runtime/visual pending. Fixed10Waves/26Sprints.
+Sprint4.1 NOT_STARTED and not automatically ready. Publication pending below/board §18.
