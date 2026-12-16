@@ -165,7 +165,7 @@ export const HOME_UNAVAILABLE = [
   {
     id: "cash-flow",
     title: "جریان نقدی",
-    route: "/money/reports",
+    route: "/money/cash-flow",
     message:
       "خلاصه درآمد و هزینه با دوره و ارز تفکیک‌شده تأیید نشده است؛ مبلغی نمایش داده نمی‌شود.",
   },
