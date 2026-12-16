@@ -138,3 +138,17 @@ independent retry, focus-return refresh, ownership/session switching/logout, rec
 Inspect screenshots and console; record exact failures. Browser fixture tests and unit tests
 do not replace this review. Wave 2.1 remains BLOCKED/DEFERRED; Sprint 3.0 acceptance pending;
 Wave 4 not started or automatically authorized.
+
+## Sprint 4.0 — Accounts & Cards acceptance (pending)
+Run `npx --no-install playwright test specs/accounts-cards.spec.cjs` with a legitimately
+captured session and configured API; both 390×844 and 430×932 projects are required.
+Sandbox launch was blocked by missing Edge (exit1); no runtime pass or screenshot claimed.
+The test checks malformed-ID failure and overflow only, not authenticated CRUD or in-app back.
+Manually verify real empty/loading/error/retry lists, owned detail/deep link, confirmation cancel
+and submit, double click, create/edit/archive refresh on Home/focus, inactive-account create rejection,
+missing/foreign IDs with two real users, logout/session-switch while reads/writes are pending,
+uncertain-write timeout and checking the list before recreating. Verify archived account does not
+cascade cards; no bank-block semantics. Review long Persian labels, large fonts, mask order,
+Jalali dates, zero vs missing, each currency, header/profile/notifications and six tabs, native/web
+back and screenshots at both sizes. Use disposable authorized records; never record credentials,
+full PAN/CVV/PIN or real account numbers in artifacts. These remain unverified acceptance gates.

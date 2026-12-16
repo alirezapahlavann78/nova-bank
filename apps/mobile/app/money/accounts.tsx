@@ -1,2 +1,2 @@
-import { PlaceholderScreen } from "../../components/navigation/DomainShell";
-export default function AccountsScreen() { return <PlaceholderScreen title="حساب‌ها" message="صفحه حساب‌ها در Wave 4 پیاده‌سازی می‌شود." />; }
+import { MoneyRecordsList } from "../../components/features/money/MoneyRecordsList";
+export default function AccountsScreen() { return <MoneyRecordsList kind="accounts" />; }

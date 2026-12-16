@@ -1,4 +1,6 @@
-import { CardSurface, MoneyAmount, Typography } from "../../ui/nova";
+import { useRouter } from "expo-router";
+import { validRecordId } from "../../../utils/accountsCards";
+import { Button, CardSurface, MoneyAmount, Typography } from "../../ui/nova";
 import type { HomeDashboard } from "../../../hooks/useHomeDashboard";
 import { formatHomeMoney } from "../../../utils/homeFinance";
 import { HomeFinanceSection, homeFinanceStyles as styles } from "./HomeFinanceSection";
@@ -9,6 +11,7 @@ const types: Record<string, string> = {
   CREDIT: "اعتباری",
 };
 export function HomeAccountsSection({ resource }: { resource: HomeDashboard["accounts"] }) {
+  const router = useRouter();
   return (
     <HomeFinanceSection
       id="accounts"
@@ -19,7 +22,7 @@ export function HomeAccountsSection({ resource }: { resource: HomeDashboard["acc
       {(data) => (
         <>
           <Typography variant="caption" align="right">
-            حداکثر سه حساب؛ صفحه تفصیلی حساب‌ها هنوز در حال آماده‌سازی است.
+            حداکثر سه حساب؛ همه رکوردهای فعال در بخش حساب‌ها در دسترس‌اند.
           </Typography>
           {data.slice(0, 3).map((account) => (
             <CardSurface key={account.id} style={styles.card}>
@@ -39,6 +42,7 @@ export function HomeAccountsSection({ resource }: { resource: HomeDashboard["acc
                     : "وضعیت نامشخص"}
               </Typography>
               <MoneyAmount value={formatHomeMoney(account.balance, account.currency)} />
+              {validRecordId(account.id) ? <Button variant="tertiary" label="جزئیات حساب" onPress={() => router.push(`/money/accounts/${account.id}` as never)} /> : null}
             </CardSurface>
           ))}
         </>

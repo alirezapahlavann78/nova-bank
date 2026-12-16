@@ -2,7 +2,7 @@
 
 **Status:** AUTHORITATIVE — reconciles conflicting execution notes in `docs/ux/NOVA_EXECUTION_STATE.md` and the Wave 2 notes in `docs/ux/NOVA_UX_IMPLEMENTATION_PLAN.md`.
 **Date:** 2026-12-14
-**Current directive:** Sprint 3.1 Financial Command Center explicitly authorized. §17 is the current handoff. Wave 2.1 stays BLOCKED / DEFERRED and Sprint 3.0 runtime/visual acceptance stays pending. Earlier no-Wave-3 gates are historical; Wave 4 is not started.
+**Current directive:** Sprint 4.0 Accounts & Cards explicitly authorized; §18 is the current handoff. Wave 2.1 remains BLOCKED / DEFERRED; 3.0/3.1 runtime/visual acceptance pending. Sprint 4.1+ NOT_STARTED, not authorized.
 **Repository:** `alirezapahlavann78/nova-bank`
 **Branch:** `arena/556e13bc-nova-bank`
 **HEAD (at handoff audit):** `e41383f6750d04ec216f698e6d014de0481ede5c` ("test") — clean working tree before this task.
@@ -50,8 +50,8 @@ Resolution:
 | 0 | Contract / Trust Stabilization | DONE (prior report) | Verified by `NOVA_WAVE_0_VERIFICATION.md` + smoke/typecheck/lint/build/tests recorded there; smoke still passes now. Runtime device verification was previously Web-only. |
 | 1 | Design System Foundation | PARTIAL (evidence gap) | Design-system source/components exist (`components/ui/nova/*`, tokens, DomainShell/GlobalHeader). No dedicated Wave 1 verification report in repo. Prior PASS claimed by handoff; not re-verified end-to-end in this session. |
 | 2 | Navigation / IA | PARTIAL (interactive runtime unverified) | Source + automated checks now satisfy navigation/route structure; Expo Web route-load smoke performed. Interactive tab/active-state/back/profile/notification runtime not browser-verified in this environment. |
-| 3 | Home | PARTIAL — Sprints 3.0/3.1 source implemented | Audited financial previews implemented; automated checks pass; runtime/visual/user acceptance unverified. Wave 4 NOT_STARTED. |
-| 4 | Money | NOT_STARTED | Canonical money routes exist mostly as structural placeholders/re-exports; full feature set not implemented. |
+| 3 | Home | PARTIAL — Sprints 3.0/3.1 source implemented | Audited financial previews implemented; automated checks pass; runtime/visual/user acceptance unverified. Sprint 4.0 separately authorized. |
+| 4 | Money | PARTIAL — Sprint 4.0 source implemented | Accounts/cards automated checks pass; runtime/visual pending; Sprint 4.1+ NOT_STARTED. |
 | 5 | Pay | NOT_STARTED | Canonical pay routes exist; send/history re-export legacy screens; transfer/templates/beneficiaries/scheduled are placeholders. |
 | 6 | Grow | NOT_STARTED | Canonical grow routes exist; many re-export legacy screens; no Wave 6 rebuild. |
 | 7 | Credit | NOT_STARTED | Canonical credit routes exist; many re-export legacy lending screens; no Wave 7 rebuild. |
@@ -599,3 +599,67 @@ into `main` through [PR #5](https://github.com/alirezapahlavann78/nova-bank/pull
 `gh pr view 5 --json state,mergeCommit,url` confirmed `MERGED`, merge commit
 `7942a139e692e3693346a8eef40176bf051397fc`. No direct main push, force push or branch switch.
 This documentation follow-up records the confirmed implementation publication, not runtime acceptance.
+
+
+## 18. Sprint 4.0 — Accounts & Cards (2026-12-14)
+
+### Authorization / result
+Only 4.0 authorized. SOURCE IMPLEMENTED / acceptance PARTIAL. Sprint4.1+ NOT_STARTED.
+Fixed 10 Waves / 26 Sprints. 2.1 BLOCKED/DEFERRED, 3.0/3.1 runtime/visual pending.
+Baseline8f05375 on the same working branch; backend account/card controllers/services/DTOs,
+JWT/ownership, transport, schema, canonical routes and Home contracts inspected. Audit authored
+before implementation: `docs/ux/NOVA_ACCOUNTS_CARDS_CONTRACT_AUDIT.md`.
+
+### Scope / safety
+Owned account/card list/detail, account create + name edit, card metadata create/edit and archive;
+optional bank metadata readonly, separately owned related records; masks and Persian/Jalali/currency
+formatters. UUID and response owner/id checks; null≠zero; no totals or conversion. Existing
+GET/POST collection and GET/PATCH/DELETE detail routes only. Explicit confirmations for all
+writes; synchronous duplicate lock, session/focus guards and 20s uncertainty deadline. Late writes
+may still reach server; no automatic retry, idempotency or cancellation guarantee. No secrets inputs,
+raw account identifiers in model, raw error logs, bank blocking/closure or fake success.
+Provider/identifier editing, archived-list/reactivation and bank block/unblock unavailable in UI.
+Server ValidationPipe/Zod wiring gap remains; client validation is not server enforcement.
+No API/schema/dependency/lockfile changes. No direct Prisma/DB operations.
+
+### Exact changed-file ledger
+- `apps/mobile/app/money/accounts.tsx`
+- `apps/mobile/app/money/accounts/[id].tsx`
+- `apps/mobile/app/money/accounts/new.tsx`
+- `apps/mobile/app/money/cards.tsx`
+- `apps/mobile/app/money/cards/[id].tsx`
+- `apps/mobile/app/money/cards/new.tsx`
+- `apps/mobile/components/features/home/HomeAccountsSection.tsx`
+- `apps/mobile/components/features/money/MoneyModuleUI.tsx`
+- `apps/mobile/components/features/money/MoneyRecordCreate.tsx`
+- `apps/mobile/components/features/money/MoneyRecordDetail.tsx`
+- `apps/mobile/components/features/money/MoneyRecordForm.tsx`
+- `apps/mobile/components/features/money/MoneyRecordsList.tsx`
+- `apps/mobile/hooks/useMoneyRecords.ts`
+- `apps/mobile/package.json`
+- `apps/mobile/services/accountsCards.ts`
+- `apps/mobile/tests/accounts-cards.test.mjs`
+- `apps/mobile/utils/accountsCards.ts`
+- `docs/NOVA_MASTER_EXECUTION_BOARD.md`
+- `docs/ux/NOVA_ACCOUNTS_CARDS_CONTRACT_AUDIT.md`
+- `docs/ux/NOVA_EXECUTION_STATE.md`
+- `tools/local-runtime/README.md`
+- `tools/local-runtime/specs/accounts-cards.spec.cjs`
+
+Deleted: none.
+
+### Checks / acceptance limits
+- `pnpm --filter @nova-bank/mobile test:accounts-cards`: exit0,12/12 model/transport/structural tests.
+  Transport uses intercepted fetch, not live API. IDs/ownership/nulls/currency/masks/payloads,
+  duplicate and uncertainty locks covered; structural assertions are not rendered interaction tests.
+- `test:home`: exit0,27/27; `test:wave0`: exit0,35 baseline routes.
+- Mobile `typecheck`: exit0; `lint`: exit0,0 errors/35 existing warnings; `git diff --check`: exit0.
+- Playwright4.0 attempted 390×844: exit1 before interaction, missing `/opt/microsoft/msedge/msedge`.
+  No browser downloads retried, screenshots, real API/write/isolation or visual pass claimed.
+  Both target sizes, RTL/font/overflow/back/tabs and authenticated CRUD remain manual gates in
+  `tools/local-runtime/README.md`. Nova shared tokens/page/buttons/states reused in source only.
+- API/Prisma tests not run: no backend/schema change; no configured real API/DB/auth established.
+
+### Publication
+Pending implementation commit/push/PR merge confirmation. Sprint4.1 not automatically ready;
+requires explicit authorization and unresolved runtime/security acceptance review.
