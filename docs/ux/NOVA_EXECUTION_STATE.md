@@ -28,7 +28,7 @@
 
 See `docs/NOVA_MASTER_EXECUTION_BOARD.md` for full evidence, blockers, and next authorized task.
 
-## Local acceptance preparation (2026-12-14)
+## Historical Sprint 2.1 local acceptance preparation (2026-12-14)
 
 Playwright suite + Windows runner prepared: `tools/local-runtime/README.md`.
 40 cases discovered, none verified in a browser; attempted test blocked by missing installed Edge.
@@ -48,4 +48,6 @@ GET /users/me; no financial amounts, fake data, new endpoints or schema changes.
 Expo bundle/7 route-shell loads verified, NOT interactive acceptance. Home browser test prepared
 for both requested viewports, attempted execution blocked before interaction by missing Edge.
 No visual QA or user acceptance recorded. Full file ledger/commands/defect fix/publication status:
-`docs/NOVA_MASTER_EXECUTION_BOARD.md` §16. Publication pending at implementation snapshot.
+`docs/NOVA_MASTER_EXECUTION_BOARD.md` §16. Implementation `3eddcc8` pushed and merged via
+[PR #3](https://github.com/alirezapahlavann78/nova-bank/pull/3), confirmed merge `9d99c84`.
+Publication does not change the PARTIAL acceptance status or deferred Wave 2.1 gate.
