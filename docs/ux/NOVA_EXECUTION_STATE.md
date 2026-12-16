@@ -7,7 +7,7 @@
 ## Current reconciled state (2026-12-14)
 
 - Branch: `arena/556e13bc-nova-bank`
-- Baseline for Sprint 3.1: `040ccbe8520275d863eabbfda6d24944174e4ebd` (clean worktree at inspection)
+- Baseline for Sprint 4.1: `17b0ca7116b008c69ebc3c3044d4312f52560c4c` (clean worktree at inspection)
 - Fixed roadmap: Waves 0–9 (no new waves/sprints)
 - Wave 0: DONE (prior verification report: `docs/ux/NOVA_WAVE_0_VERIFICATION.md`)
 - Wave 1: PARTIAL (source present; no dedicated verification report)
@@ -15,7 +15,9 @@
 - Wave 2: PARTIAL / acceptance BLOCKED (mobile automated checks pass; mandatory interactive journeys unverified). Not DONE; user separately authorized Sprint 3.0 and now Sprint 3.1.
 - Sprint 3.0: SOURCE IMPLEMENTED; automated checks PASS; acceptance PARTIAL (runtime/visual/user acceptance unverified).
 - Sprint 3.1: SOURCE IMPLEMENTED; automated checks PASS; runtime/visual/user acceptance PARTIAL / UNVERIFIED.
-- Wave 4: PARTIAL — Sprint 4.0 source implemented; runtime/visual unverified. Sprint 4.1+ NOT_STARTED.
+- Sprint 4.0: SOURCE IMPLEMENTED; runtime/visual acceptance pending.
+- Sprint 4.1: SOURCE IMPLEMENTED safe subset; financial mutations blocked by audited backend defects; runtime/visual pending.
+- Wave 4: PARTIAL; Sprint 4.2+ NOT_STARTED, not authorized.
 - Waves 5–9: NOT_STARTED
 
 ## Deferred Wave 2 acceptance gate (not waived by Sprint 3.0 authorization)
@@ -74,7 +76,7 @@ master board §17. Implementation `b3c0ffe` pushed and confirmed merged via
 No backend/schema changes. Publication does not change PARTIAL acceptance or authorize Wave 4.
 
 
-## Sprint 4.0 — Accounts & Cards (current handoff)
+## Sprint 4.0 — Accounts & Cards (historical handoff)
 Explicit authorization supersedes historical no-Wave-4 notes ONLY for 4.0.
 Source implemented, acceptance PARTIAL: owned list/detail/create/edit/archive using existing
 JWT endpoints; masked identifiers, no bank blocking or invented provider/holder/expiry support.
@@ -87,3 +89,24 @@ not repaired by client validation. No backend/schema/dependency changes.
 Wave2.1 BLOCKED/DEFERRED; 3.0/3.1 runtime/visual pending. Fixed10Waves/26Sprints.
 Sprint4.1 NOT_STARTED and not automatically ready. Implementation `cb691b3` published through PR #7, confirmed MERGED as
 `56ff6317aae83a689108071ab7a306a89765dcee`; publication does not imply runtime acceptance.
+
+
+## Sprint 4.1 — Transactions (current handoff)
+Only4.1 explicitly authorized. Fixed10Waves/26Sprints. SOURCE IMPLEMENTED safe subset /
+acceptance PARTIAL: paginated owned list/detail, Jalali grouping, server account/category/type/date
+filters, reset/page guards, Home/detail/account navigation, confirmed description-only Zod edit.
+Audit: `NOVA_TRANSACTIONS_CONTRACT_AUDIT.md`; exact ledger/evidence in master board §19.
+Search/status/amount filters, receipt/reference/status/manual origin/cancel/reverse unavailable.
+POST create exists but non-atomic record/balance writes and unchecked category owner make it unsafe;
+PATCH amount and DELETE do not reconcile balances. No financial-write form exposed. No backend fix
+or full financial management completion claimed. Date edits also withheld. Category read used only
+for transaction selection/privacy, not category management or Sprint4.2.
+15 transaction tests,12 Accounts/Cards,27 Home pass; Wave0(35 baseline routes), typecheck, lint
+(0errors/35warnings), diff check exit0. Six browser cases discovered only; two attempted viewport
+cases failed before interaction (missing Edge).5route shells200/bundle compile only; real API/auth,
+PATCH/two-user isolation, RTL/large-font/overflow/screenshots/native runtime unverified.
+Read requests suppress late session/filter/page delivery; no client totals/currency conversion.
+Metadata writes confirm and lock duplicates/uncertain failure; timeout does not abort server write.
+Server validation, category ownership and financial atomicity gaps remain documented limitations.
+No backend/schema/dependency changes.2.1 BLOCKED/DEFERRED;3.0/3.1/4.0 runtime/visual pending.
+Publication pending. Sprint4.2 NOT_STARTED; no automatic readiness/authorization.

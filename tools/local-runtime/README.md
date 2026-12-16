@@ -152,3 +152,21 @@ cascade cards; no bank-block semantics. Review long Persian labels, large fonts,
 Jalali dates, zero vs missing, each currency, header/profile/notifications and six tabs, native/web
 back and screenshots at both sizes. Use disposable authorized records; never record credentials,
 full PAN/CVV/PIN or real account numbers in artifacts. These remain unverified acceptance gates.
+
+## Sprint 4.1 — Transactions acceptance (pending)
+Use the existing legitimate login capture and configured API, then run:
+`npx --no-install playwright test specs/transactions.spec.cjs`.
+Six cases are discoverable (three per 390×844/430×932); discovery is not execution.
+The malformed-ID case was attempted at both sizes; launch failed before interaction because
+Edge is absent. No download retried. No runtime, visual, screenshots or two-user acceptance.
+
+Read fixtures in this suite test empty/error/retry/filter query/page reset, NOT live API correctness.
+Manually verify real populated list and deep links; income/expense/transfer/unknown/negative/null
+and each explicit currency; Jalali grouping/time; page transitions and concurrent insertion warning;
+account/category/type and inclusive Tehran date boundaries; rapid filter/page changes, focus retry,
+logout/session change and two authorized test users; confirmed description-only PATCH, cancel,
+double submit, server failure and uncertain timeout/late response. No create/amount/date/delete
+flows should exist: backend financial consistency gaps are documented in the 4.1 contract audit.
+No category management, cash-flow or report work is included. Review long descriptions, RTL masks,
+large fonts, wrapping/overflow/touch targets, global header/back and six tabs at both sizes.
+Use disposable authorized records only. Never store session/financial reports in Git.

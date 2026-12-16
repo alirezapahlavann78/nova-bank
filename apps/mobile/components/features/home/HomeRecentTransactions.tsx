@@ -1,4 +1,6 @@
-import { CardSurface, MoneyAmount, Typography } from "../../ui/nova";
+import { useRouter } from "expo-router";
+import { validRecordId } from "../../../utils/accountsCards";
+import { Button, CardSurface, MoneyAmount, Typography } from "../../ui/nova";
 import type { HomeDashboard } from "../../../hooks/useHomeDashboard";
 import { formatHomeDate, formatTransactionAmount } from "../../../utils/homeFinance";
 import { HomeFinanceSection, homeFinanceStyles as styles } from "./HomeFinanceSection";
@@ -8,6 +10,7 @@ const types: Record<string, string> = {
   TRANSFER: "انتقال؛ بدون علامت درآمد یا هزینه",
 };
 export function HomeRecentTransactions({ resource }: { resource: HomeDashboard["transactions"] }) {
+  const router = useRouter();
   return (
     <HomeFinanceSection
       id="recent-transactions"
@@ -18,8 +21,7 @@ export function HomeRecentTransactions({ resource }: { resource: HomeDashboard["
       {(data) => (
         <>
           <Typography variant="caption" align="right">
-            پنج تراکنش اخیر ثبت‌شده؛ نه کل گردش مالی. صفحه تفصیلی تراکنش‌ها هنوز در حال آماده‌سازی
-            است.
+            پنج تراکنش اخیر ثبت‌شده؛ نه کل گردش مالی. فهرست کامل با صفحه‌بندی در دسترس است.
           </Typography>
           {data.map((transaction) => (
             <CardSurface key={transaction.id} style={styles.card}>
@@ -43,6 +45,13 @@ export function HomeRecentTransactions({ resource }: { resource: HomeDashboard["
               <Typography variant="caption" align="right">
                 {formatHomeDate(transaction.date)}
               </Typography>
+              {validRecordId(transaction.id) ? (
+                <Button
+                  variant="tertiary"
+                  label="جزئیات تراکنش"
+                  onPress={() => router.push(`/money/transactions/${transaction.id}` as never)}
+                />
+              ) : null}
             </CardSurface>
           ))}
         </>

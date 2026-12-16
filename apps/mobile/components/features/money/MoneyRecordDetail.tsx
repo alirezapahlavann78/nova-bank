@@ -18,6 +18,7 @@ export function MoneyRecordDetail({ kind, id }: { kind: RecordKind; id: string }
       if (editing) return <MoneyRecordForm key={record.id} kind={kind} record={record} onSaved={() => { setEditing(false); resource.retry(); related.retry(); }} onCancel={() => setEditing(false)} />;
       return <View style={styles.stack}>
         <MoneyRecordSummary record={record} /><RecordDates record={record} />
+        {kind === "accounts" ? <Button label="تراکنش‌های این حساب" variant="secondary" onPress={() => router.push(`/money/transactions?accountId=${record.id}` as never)} /> : null}
         {kind === "cards" ? <Typography align="right">مسدودسازی و رفع مسدودی بانکی، نام دارنده و تاریخ انقضا قرارداد تأییدشده ندارند. آرشیو در نوا مسدودسازی کارت نیست.</Typography> : null}
         <SectionHeader title={kind === "accounts" ? "کارت‌های فعال مرتبط" : "حساب مرتبط"} />
         <MoneyRecordsState state={related.state} retry={related.retry}>{items => {
