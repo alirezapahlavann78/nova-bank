@@ -438,9 +438,12 @@ Created: `apps/mobile/components/features/home/HomeWelcome.tsx`,
 `apps/mobile/components/features/home/HomeProfileStatus.tsx`, `apps/mobile/hooks/useHomeProfile.ts`,
 `apps/mobile/utils/home.ts`, `apps/mobile/tests/home-foundation.test.mjs`,
 `tools/local-runtime/specs/home-foundation.spec.cjs`. Deleted: none.
-Publication pending at this implementation snapshot; commit message:
-`feat(mobile): implement home foundation`. Branch `arena/556e13bc-nova-bank` only.
-Publication result will be recorded after confirmed GitHub operations, not assumed from intent.
+Publication confirmed: implementation commit `3eddcc8` (`feat(mobile): implement home foundation`)
+pushed to `origin/arena/556e13bc-nova-bank`, merged into `main` through
+[PR #3](https://github.com/alirezapahlavann78/nova-bank/pull/3).
+`gh pr view 3 --json state,mergedAt,mergeCommit,url` confirmed `state=MERGED`,
+merge commit `9d99c84f156cf46f24b29f9c68720c7bf02e0b8b`. No branch switch or direct main push.
+This documentation follow-up records the confirmed publication; merge does not certify runtime acceptance.
 
 ### Remaining acceptance / technical debt / next authorized work
 Run local setup + real login from `tools/local-runtime/README.md`, then from repository root
