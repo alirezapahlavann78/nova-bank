@@ -2,6 +2,7 @@
 
 **Status:** AUTHORITATIVE — reconciles conflicting execution notes in `docs/ux/NOVA_EXECUTION_STATE.md` and the Wave 2 notes in `docs/ux/NOVA_UX_IMPLEMENTATION_PLAN.md`.
 **Date:** 2026-12-14
+**Current directive:** Sprint 3.0 Home Foundation explicitly authorized by user despite deferred Wave 2 acceptance. §16 is the current handoff; earlier no-Wave-3 gates are historical, not a claim that Wave 2 passed.
 **Repository:** `alirezapahlavann78/nova-bank`
 **Branch:** `arena/556e13bc-nova-bank`
 **HEAD (at handoff audit):** `e41383f6750d04ec216f698e6d014de0481ede5c` ("test") — clean working tree before this task.
@@ -49,7 +50,7 @@ Resolution:
 | 0 | Contract / Trust Stabilization | DONE (prior report) | Verified by `NOVA_WAVE_0_VERIFICATION.md` + smoke/typecheck/lint/build/tests recorded there; smoke still passes now. Runtime device verification was previously Web-only. |
 | 1 | Design System Foundation | PARTIAL (evidence gap) | Design-system source/components exist (`components/ui/nova/*`, tokens, DomainShell/GlobalHeader). No dedicated Wave 1 verification report in repo. Prior PASS claimed by handoff; not re-verified end-to-end in this session. |
 | 2 | Navigation / IA | PARTIAL (interactive runtime unverified) | Source + automated checks now satisfy navigation/route structure; Expo Web route-load smoke performed. Interactive tab/active-state/back/profile/notification runtime not browser-verified in this environment. |
-| 3 | Home | NOT_STARTED (Wave 2 gate) | No Wave 3 work started. Home remains existing dashboard-derived screen. |
+| 3 | Home | PARTIAL — Sprint 3.0 source implemented | Explicit limited authorization; automated checks pass; interactive/visual/user acceptance unverified. Sprint 3.1 NOT_STARTED. |
 | 4 | Money | NOT_STARTED | Canonical money routes exist mostly as structural placeholders/re-exports; full feature set not implemented. |
 | 5 | Pay | NOT_STARTED | Canonical pay routes exist; send/history re-export legacy screens; transfer/templates/beneficiaries/scheduled are placeholders. |
 | 6 | Grow | NOT_STARTED | Canonical grow routes exist; many re-export legacy screens; no Wave 6 rebuild. |
@@ -90,8 +91,8 @@ Status legend: DONE / PARTIAL / BLOCKED / NOT_STARTED / UNVERIFIED / DEFERRED.
 - Runtime NOT verified (environment limitation): interactive browser tap-based tab switching, visible active-tab state, profile tap navigation, notifications tap navigation, real back-navigation behavior, authenticated/unauthenticated runtime session transitions, and client-side redirect visual confirmation. Expo Web export (`expo export --platform web`) did not complete a verifiable export artifact in this environment (command exited 0 quickly without producing export output). No device/emulator available.
 - Status decision: PARTIAL (not BLOCKED on code; blocked only on interactive runtime/browser verification).
 
-### Wave 3 — Home (NOT_STARTED)
-- Depends on: Wave 2 closure. No implementation started in this session.
+### Wave 3 — Home (PARTIAL, Sprint 3.0 only)
+- User explicitly authorized Home Foundation while Wave 2.1 acceptance stays BLOCKED / DEFERRED. See §16. Sprint 3.1 remains NOT_STARTED.
 
 ### Wave 4 — Money (NOT_STARTED)
 - Feature areas: accounts/cards/transactions/cash-flow/categories/reports/connected-banks. Canonical placeholder routes exist for unbuilt screens; reports re-exports existing analytics.
@@ -343,3 +344,112 @@ Exact changed paths: `.gitignore`; `tools/local-runtime/package.json`;
 `tools/local-runtime/Run-Acceptance.ps1`; `tools/local-runtime/README.md`;
 `docs/NOVA_MASTER_EXECUTION_BOARD.md`; `docs/ux/NOVA_EXECUTION_STATE.md`.
 Next authorized work remains Sprint 2.1 local acceptance only, fixed 10 Waves / 26 Sprints.
+
+
+## 16. Sprint 3.0 — Home Foundation implementation & verification (2026-12-14)
+
+### Authorization / evidence levels
+- User explicitly authorized **only Sprint 3.0**, superseding prior automatic Wave 2 gate for this limited scope. Fixed roadmap stays **10 Waves / 26 Sprints**, no scope added to Sprint 3.1.
+- Wave 0 DONE per prior reports; Wave 1 PARTIAL unchanged. Wave 2 navigation source implemented, final runtime acceptance **BLOCKED / DEFERRED**, never PASS.
+- Sprint 3.0: **SOURCE IMPLEMENTED / AUTOMATED CHECKS PASS / ACCEPTANCE PARTIAL**.
+- Runtime: Expo Web bundling + route-shell checks only; real authenticated interactions UNVERIFIED.
+- Visual QA at 390×844 and 430×932: UNVERIFIED. User acceptance: NOT RECORDED.
+- Sprint 3.1: **NOT_STARTED**, not automatically authorized/readiness-approved by this handoff.
+
+### Safe repository inspection
+Initial local HEAD was `e41383f` with preserved prior-turn changes. Fetched published branch and
+byte-compared all 22 affected working-tree paths against `origin/arena/556e13bc-nova-bank`;
+all matched published `57e5623`. Staged that identical tree and fast-forwarded the **same**
+branch to `57e5623`, leaving a clean baseline. No reset/switch/force-push/deletion of user work.
+Inspected Home/dashboard, global header/tab/root routes, Nova tokens/primitives, auth store/hook,
+API transport, users controller/service, account service, state primitives, localization/formatters,
+Home page spec and existing smoke/local-runtime test conventions before implementation.
+
+### Architecture / source implementation
+- Canonical `/home` is now focused composition, no longer re-exports the legacy dashboard.
+  Legacy dashboard file and all canonical/legacy routes remain intact; root `/dashboard` redirect unchanged.
+- `HomeWelcome`: real available first/last name only, trimmed; generic Persian welcome otherwise.
+  Never treats phone number or fabricated identity as name. Existing authenticated profile may
+  provide welcome context while the profile request loads/errors.
+- `HomeShortcuts`: contextual two-column entry points to `/money,/pay,/grow,/credit,/ai`, one
+  column below 360px or above 1.2 font scale. No second persistent nav, header, or extra tabs.
+- `useHomeProfile`: existing auth token/store + `getWithAuth<User>('/users/me', token)` using
+  established useEffect/useState pattern; explicit retry and no cross-session stale response delivery.
+- `utils/home.ts`: independently tested name formatting, canonical shortcut metadata and cancellable
+  profile-state delivery. 15-second timeout shows actionable error; late responses ignored. Transport
+  is not aborted (existing API helper has no signal parameter); no financial or backend changes.
+- `HomeProfileStatus`: canonical LoadingState + Skeleton, EmptyState for absent name only,
+  ErrorState + retry for failed/invalid profile, unavailable state without token, refresh action on success.
+- Financial summary explicitly UNAVAILABLE; copy explains this is NOT zero balance or no transactions.
+  No aggregate endpoint invented, no money calculations, credit gauge, fake totals, transactions,
+  insights or other Financial Command Center implementation.
+
+### Verified contract / design / localization
+Only new Home request is existing guarded `GET /users/me` (UsersController.getMe →
+UsersService.findById selects public profile fields; no password). Existing API base URL and
+Bearer auth transport unchanged. No Prisma access on mobile, no new endpoint/schema/service mutation.
+Net-worth/Home aggregation remains unverified and intentionally not called.
+
+Reused NovaPage/PageBackground/maxContentWidth, GlassSurface (welcome only, controlled intensity),
+Typography/Vazirmatn variants, SectionHeader, Button, LoadingState, Skeleton, ErrorState, EmptyState,
+layout/spacing/theme tokens. No new palette or typography system. Solid readable state surfaces.
+Global header owns top safe area; Home edges=[] avoids double insets; extra scroll bottom clearance
+for existing absolute tab bar. Names wrap; no one-line clipping; no horizontal scroller.
+Web section container uses `dir=rtl`, native retains established I18nManager RTL; logical layout,
+no absolute left/right positioning. Existing monetary/Jalali/Persian number helpers inspected but
+not used for fabricated metrics or unnecessary dates: this sprint displays no amounts/numeric dates.
+Actual no-overflow/font-scale/safe-area/RTL appearance remains pending real-device/browser review.
+
+### Reproduced defect and minimal fix
+Initial HTTP route-load logs reported `Invalid style property of "direction"` from RN Web
+when Home used ViewStyle.direction. Repro: start Expo Web, request `/home`, inspect server logs.
+Cause: RN Web rejects that style. Fix: web-only `dir=rtl` prop (native global RTL unchanged).
+Regression assertion added in Home tests. Restarted CI Metro, reran all seven route loads;
+warning no longer reproduced. Remaining logs: existing shadow/pointerEvents deprecations,
+DevTools network fallback and pre-existing CSS @apply warnings during initial compilation.
+This is server/bundling evidence, not interactive/visual acceptance.
+
+### Commands / actual results
+| Command | Result |
+|---|---|
+| `corepack pnpm install --frozen-lockfile --ignore-scripts` | exit 0; locked dependencies restored, no lockfile change; native/API lifecycle scripts not validated |
+| `corepack pnpm --filter @nova-bank/mobile test:home` | exit 0; 11/11 tests passed, including name integrity, routes, loading/ready/empty/error/unavailable, retry, invalid profile, cancellation, timeout and composition regression |
+| `corepack pnpm --filter @nova-bank/mobile typecheck` | exit 0 |
+| `corepack pnpm --filter @nova-bank/mobile test:wave0` | exit 0; 35 baseline routes + canonical IA/contracts |
+| `corepack pnpm --filter @nova-bank/mobile lint` | exit 0; 0 errors, 35 warnings on final run (34 before Metro generated .expo/types/router.d.ts; extra warning is unused eslint-disable in generated file) |
+| `git diff --check` | exit 0 |
+| `npm ci --prefix tools/local-runtime --workspaces=false --ignore-scripts` | exit 0; audit 0 vulnerabilities |
+| `(cd tools/local-runtime && npx --no-install playwright test --list)` | exit 0; 42 cases discovered, including 2 Home cases, not executed |
+| `(cd tools/local-runtime && npx --no-install playwright test --project=390x844 --grep 'Home foundation:')` | exit 1 at browser launch; msedge missing at /opt/microsoft/msedge/msedge; no app interaction |
+| `CI=1 BROWSER=none corepack pnpm --filter @nova-bank/mobile exec expo start --web --port 8081 --host lan` | server listening on 0.0.0.0:8081; bundle compiled; NOT interactive proof |
+| Python urllib HTTP GET of `/home,/dashboard,/money,/pay,/grow,/credit,/ai` against local Expo | exit 0; 7/7 HTTP 200 after fix, HTML shells only |
+
+API tests/build not rerun: no API files changed; existing missing local API/DB/test-account/Prisma
+prerequisites remain unresolved. Browser availability rechecked, no system browser found and no
+download retried. No screenshots fabricated. Unit tests use test-only identity fixtures/injected
+loaders; production contains no fake API response or financial values. Pure logic + structural
+checks are not React interaction tests.
+
+### Exact files / publication
+Modified: `apps/mobile/app/(tabs)/home.tsx`, `apps/mobile/package.json`,
+`tools/local-runtime/README.md`, `docs/NOVA_MASTER_EXECUTION_BOARD.md`, `docs/ux/NOVA_EXECUTION_STATE.md`.
+Created: `apps/mobile/components/features/home/HomeWelcome.tsx`,
+`apps/mobile/components/features/home/HomeShortcuts.tsx`,
+`apps/mobile/components/features/home/HomeProfileStatus.tsx`, `apps/mobile/hooks/useHomeProfile.ts`,
+`apps/mobile/utils/home.ts`, `apps/mobile/tests/home-foundation.test.mjs`,
+`tools/local-runtime/specs/home-foundation.spec.cjs`. Deleted: none.
+Publication pending at this implementation snapshot; commit message:
+`feat(mobile): implement home foundation`. Branch `arena/556e13bc-nova-bank` only.
+Publication result will be recorded after confirmed GitHub operations, not assumed from intent.
+
+### Remaining acceptance / technical debt / next authorized work
+Run local setup + real login from `tools/local-runtime/README.md`, then from repository root
+PowerShell: `cd tools/local-runtime; npx --no-install playwright test specs/home-foundation.spec.cjs`.
+Both configured viewport cases must execute, review screenshots manually, exercise slow/failed
+profile request + retry, missing-name profile, large font scale, tab/header/back interaction and
+real session transitions. No real auth/API outcome is certified here. Deferred Wave 2 gate remains open.
+Home is a maintainable source foundation, not full financial aggregation. Legacy dashboard stays
+in place for compatibility; future cleanup is not part of this sprint. Profile request duplicates
+startup profile fetch by design to support explicit Home recovery; a shared cache could be assessed
+later, not introduced as a new architecture here. No cross-domain feature implementation authorized.
+Do not start Sprint 3.1 automatically; source readiness does not replace runtime/visual/user acceptance.

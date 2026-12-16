@@ -86,3 +86,24 @@ Screenshots and horizontal document overflow assertions supplement visual review
 Update the master board with real executed results and user review; do not mark Wave 2
 DONE from discovery, HTTP responses, screenshots alone, or mere suite creation. Wave 3
 remains unauthorized until all existing acceptance gates pass.
+
+
+## Sprint 3.0 Home Foundation coverage (additional, not Wave 2 acceptance)
+
+`specs/home-foundation.spec.cjs` adds a real-session Home case in each configured viewport:
+welcome, truthful financial availability copy, five contextual shortcuts, existing six tabs,
+loading completion, shortcut destinations/return, overflow, screenshot and console/page errors.
+Total suite discovery is now 42 cases; original 40 Wave 2 cases unchanged.
+After the real login capture above, run only Home from repository-root PowerShell:
+
+```powershell
+Push-Location tools/local-runtime
+npx --no-install playwright test specs/home-foundation.spec.cjs
+Pop-Location
+```
+
+Manually also exercise slow network (loading+skeleton), failed `/users/me` then retry,
+profile without names (no invented fallback), large system font scale (one-column shortcuts),
+and RTL/header/tab overlap at both sizes. These states are unit-tested but not browser-verified
+by suite discovery. Profile/financial empty states must not be confused: financial summary
+is explicitly unavailable, not a claim about balances/transactions. Sprint 3.1 is not started.
