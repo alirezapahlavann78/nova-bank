@@ -2,7 +2,7 @@
 
 **Status:** AUTHORITATIVE — reconciles conflicting execution notes in `docs/ux/NOVA_EXECUTION_STATE.md` and the Wave 2 notes in `docs/ux/NOVA_UX_IMPLEMENTATION_PLAN.md`.
 **Date:** 2026-12-14
-**Current directive:** Sprint 4.0 Accounts & Cards explicitly authorized; §18 is the current handoff. Wave 2.1 remains BLOCKED / DEFERRED; 3.0/3.1 runtime/visual acceptance pending. Sprint 4.1+ NOT_STARTED, not authorized.
+**Current directive:** Sprint 4.1 Transactions explicitly authorized; §19 is the current handoff. Wave 2.1 BLOCKED / DEFERRED; 3.0/3.1/4.0 runtime/visual acceptance pending. Sprint 4.2 onward NOT_STARTED and not authorized.
 **Repository:** `alirezapahlavann78/nova-bank`
 **Branch:** `arena/556e13bc-nova-bank`
 **HEAD (at handoff audit):** `e41383f6750d04ec216f698e6d014de0481ede5c` ("test") — clean working tree before this task.
@@ -51,7 +51,7 @@ Resolution:
 | 1 | Design System Foundation | PARTIAL (evidence gap) | Design-system source/components exist (`components/ui/nova/*`, tokens, DomainShell/GlobalHeader). No dedicated Wave 1 verification report in repo. Prior PASS claimed by handoff; not re-verified end-to-end in this session. |
 | 2 | Navigation / IA | PARTIAL (interactive runtime unverified) | Source + automated checks now satisfy navigation/route structure; Expo Web route-load smoke performed. Interactive tab/active-state/back/profile/notification runtime not browser-verified in this environment. |
 | 3 | Home | PARTIAL — Sprints 3.0/3.1 source implemented | Audited financial previews implemented; automated checks pass; runtime/visual/user acceptance unverified. Sprint 4.0 separately authorized. |
-| 4 | Money | PARTIAL — Sprint 4.0 source implemented | Accounts/cards automated checks pass; runtime/visual pending; Sprint 4.1+ NOT_STARTED. |
+| 4 | Money | PARTIAL — Sprints 4.0/4.1 source implemented | Accounts/cards + transaction reads/description edit; financial writes blocked by audited backend defects; runtime/visual pending; Sprint 4.2+ NOT_STARTED. |
 | 5 | Pay | NOT_STARTED | Canonical pay routes exist; send/history re-export legacy screens; transfer/templates/beneficiaries/scheduled are placeholders. |
 | 6 | Grow | NOT_STARTED | Canonical grow routes exist; many re-export legacy screens; no Wave 6 rebuild. |
 | 7 | Credit | NOT_STARTED | Canonical credit routes exist; many re-export legacy lending screens; no Wave 7 rebuild. |
@@ -92,10 +92,10 @@ Status legend: DONE / PARTIAL / BLOCKED / NOT_STARTED / UNVERIFIED / DEFERRED.
 - Status decision: PARTIAL (not BLOCKED on code; blocked only on interactive runtime/browser verification).
 
 ### Wave 3 — Home (PARTIAL, Sprints 3.0/3.1 implemented)
-- User explicitly authorized Sprints 3.0 and 3.1 while Wave 2.1 acceptance stays BLOCKED / DEFERRED. See §16 historical foundation and §17 current financial previews. Wave 4 remains NOT_STARTED.
+- User explicitly authorized Sprints 3.0 and 3.1 while Wave 2.1 acceptance stays BLOCKED / DEFERRED. See §16/§17 for Home; §18/§19 for separately authorized 4.0/4.1. Runtime gates remain pending.
 
-### Wave 4 — Money (NOT_STARTED)
-- Feature areas: accounts/cards/transactions/cash-flow/categories/reports/connected-banks. Canonical placeholder routes exist for unbuilt screens; reports re-exports existing analytics.
+### Wave 4 — Money (PARTIAL — 4.0/4.1 source implemented)
+- Accounts/cards and transaction reads/description edit implemented in §18/§19; transaction financial writes blocked by audited backend integrity gaps. Sprint4.2+ categories/cash-flow/reports/bank connections NOT_STARTED; no roadmap changes.
 
 ### Wave 5 — Pay (NOT_STARTED)
 - Feature areas: send/transfer/beneficiaries/templates/scheduled/history/detail. `send` and `history` re-export legacy payment screens; others are placeholders.
@@ -666,3 +666,98 @@ Implementation `cb691b3` (`feat(mobile): implement accounts and cards`) pushed o
 merge `56ff6317aae83a689108071ab7a306a89765dcee`. No branch switch/direct main push.
 Publication does not resolve acceptance gaps. Sprint4.1 not automatically ready;
 requires explicit authorization and unresolved runtime/security acceptance review.
+
+
+## 19. Sprint 4.1 — Transactions (2026-12-14)
+
+### Scope, inspection and status
+Explicit4.1 authorization only, baseline17b0ca7 / clean tree. SOURCE IMPLEMENTED safe subset;
+acceptance PARTIAL, NOT full financial mutation completion. Sprint4.2+ NOT_STARTED. Fixed10Waves/
+26Sprints. Wave2.1 BLOCKED/DEFERRED;3.0/3.1/4.0 runtime/visual acceptance pending.
+Audited existing transaction controller/service/create/updateDTOs/schema; JwtGuard/strategy/main
+validation wiring, category ownership read, shared types, transport, Home preview/lifecycle/money/
+Jalali utilities, Accounts/Cards and canonical form/states/navigation. No dedicated bank-transaction
+backend tests found (investment tests are a separate domain). Audit authored before code:
+`docs/ux/NOVA_TRANSACTIONS_CONTRACT_AUDIT.md`.
+
+### Implemented contracts and unavailable/unsafe operations
+- VERIFIED source: GET `/transactions?page&limit` (fixed20), GET `/transactions/:id`, fixed newest
+  transactionDate DESC; actual server type/account/category/fromDate/toDate filters. Explicit page
+  controls/reset on filter changes; deadline and stale/session/focus delivery suppression.
+- List/date grouping/detail/signed stored amounts, account currency, nullable fields, created/updated
+  dates; category labels only joined to separately owned GET `/categories`. Account options use
+  owned GET `/accounts`; account detail links pass only a validated UUID as filter, never ownership.
+  Existing server where.userId still enforces all filtered reads. No category-management scope.
+- PATCH `/transactions/:id` description only, Zod<=500, explicit confirmation, owned response/id
+  verification; shared duplicate/uncertainty gate. Confirmed success refetches detail; list/Home
+  refetch on focus. No automatic retry/idempotency/cancel promise. Home links now real details/list.
+- PARTIAL unsafe financial writes deliberately NOT exposed: POST inserts record separately from
+  balance update, lacks category-owner check/idempotency; later notification failure can report
+  failure after writes. PATCH amount and DELETE do not reconcile balances; transfer creation lacks
+  destination/balance movement semantics. Date edit withheld due attribution/reconciliation gap.
+  Requires separately authorized backend work; no backend/schema changes/speculative fix here.
+- UNAVAILABLE search/status/amount range/user sorting/receipt/bank reference/notes/manual origin/
+  cancellation/reversal/archive. No fake search or client filtering over incomplete pages.
+- Only stored ledger semantics; no bank completion/settlement claims. Null≠zero, no totals or FX.
+  Negative stored amounts retain sign with anomaly warning; unknown types not inferred. No secret
+  fields/raw relation metadata/UUIDs displayed or logged. Related account id must match accountId.
+- Server ValidationPipe/Zod binding remains absent. Mobile validation does not secure direct clients.
+  Offset pagination/count not snapshot-consistent; same-date order lacks tie-break. Page replacement
+  avoids misleading append deduplication; concurrent records can still shift pages (UI warns).
+
+### Exact files changed
+- `apps/mobile/app/money/transactions.tsx`
+- `apps/mobile/app/money/transactions/[id].tsx`
+- `apps/mobile/components/features/home/HomeRecentTransactions.tsx`
+- `apps/mobile/components/features/money/MoneyRecordDetail.tsx`
+- `apps/mobile/components/features/transactions/TransactionDetail.tsx`
+- `apps/mobile/components/features/transactions/TransactionList.tsx`
+- `apps/mobile/components/features/transactions/TransactionUI.tsx`
+- `apps/mobile/hooks/useTransactions.ts`
+- `apps/mobile/package.json`
+- `apps/mobile/services/transactions.ts`
+- `apps/mobile/tests/transactions.test.mjs`
+- `apps/mobile/utils/transactions.ts`
+- `docs/NOVA_MASTER_EXECUTION_BOARD.md`
+- `docs/ux/NOVA_EXECUTION_STATE.md`
+- `docs/ux/NOVA_TRANSACTIONS_CONTRACT_AUDIT.md`
+- `tools/local-runtime/README.md`
+- `tools/local-runtime/specs/transactions.spec.cjs`
+
+Deleted: none. No dependencies, lockfiles, backend or schema changes.
+
+### Tests and evidence
+| Command/check | Actual result |
+|---|---|
+| `corepack pnpm --filter @nova-bank/mobile test:transactions` | exit0,15/15 production-model/lifecycle/transport/structural tests; ownership/IDs/pages/signs/null/unknown/currency/Jalali/date-boundaries/categories/filter queries/descriptionZod/duplicate+uncertainty gate covered |
+| `test:accounts-cards` | exit0,12/12 |
+| `test:home` | exit0,27/27 |
+| `test:wave0` | exit0,35 baseline routes/IA/contracts |
+| mobile `typecheck` | exit0 |
+| mobile `lint` | exit0,0errors/35existing warnings |
+| `git diff --check` | exit0 |
+| Playwright transactions `--list` | exit0,6cases/2viewport projects, discovery only |
+| Playwright transactions `--grep 'malformed dynamic'` | exit1,2launch failures (390×844 and430×932); missing installed Edge, no interaction |
+| GET5route shells on restarted0.0.0.0:8081 Expo preview | HTTP200 for transaction list/valid-format detail/invalid-ID shell/Home/accounts; fresh bundle compiles, NOT auth/navigation/visual proof |
+
+Formatting initially broke a whitespace-specific structural assertion; corrected it to allow
+whitespace and reran successfully. No functional production failure hidden by that correction.
+Tests intercept fetch / run pure models; structural assertions are not rendered React UI tests.
+No browser downloads retried or screenshots fabricated. Existing shadow/pointerEvents deprecation
+warnings remain. No API/Prisma tests run because no backend/schema changes; configured real API/DB/
+authorized users not established. No Prisma/DB direct access performed.
+
+### RTL/responsive and remaining acceptance
+Shared NovaPage/PageHeader (through MoneyModulePage), tokens/surfaces/buttons/input/confirmation/
+skeleton/error/empty states. Persian digits, JalaliTehran dates, explicit currency, wrapping layouts;
+filter panel collapsible, page size20. Date input supports1402–1499 only to avoid false historic
+Tehran DST assumptions; older records still readable. Existing broad legacy currency helpers not used.
+Source reuse is NOT visual acceptance. Both requested viewports, long descriptions/large fonts,
+amount sign order/overflow/touch targets/header/back/six tabs and native behavior remain UNVERIFIED.
+Real populated reads, description PATCH/confirmation/cancel/failure, two-user isolation and session
+switch under pending requests must run with legitimate local auth via `tools/local-runtime/README.md`.
+Lists of account/category options remain unpaginated per existing contracts; no speculative API.
+
+### Publication / next sprint
+Pending implementation commit/push/PR merge confirmation. Sprint4.2 not started or automatically ready;
+requires explicit authorization. Runtime/visual/security/financial mutation blockers remain open.
