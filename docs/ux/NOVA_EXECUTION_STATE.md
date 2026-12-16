@@ -132,5 +132,7 @@ interaction (missing Edge); no download retried/screenshots/runtime/visual/cross
 route-shell200/bundle compile only. Native/back/English+Persian visual/large-font checks remain pending.
 Exact files/commands/limitations/publication in master board§20. No backend/schema/dependency changes;
 no Prisma/DB direct access. Wave2.1 BLOCKED/DEFERRED;3.0/3.1/4.0/4.1 acceptance gates unchanged.
-Publication pending. Next planned4.3 Reports & Bank Connections requires explicit authorization;
+Implementation `fb53ef4d32fdcee37cbde99b05d6dffa7bd09f67` pushed; PR #11 confirmed MERGED
+as `a010d0889ae9d2fbd73860868e81c6a47336e841`. Publication does not close numerical/runtime gates.
+Next planned4.3 Reports & Bank Connections requires explicit authorization;
 NOT_STARTED and not automatically ready; numerical4.2 blocker remains open.

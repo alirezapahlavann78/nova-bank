@@ -862,6 +862,10 @@ count/Back/selected-state/English+Persian/font/overflow review remain UNVERIFIED
 and commands updated in `tools/local-runtime/README.md`; browser history Back not in-app-back proof.
 
 ### Publication / next planned sprint
-Pending implementation commit/push/PR merge confirmation. Sprint4.3 Reports & Bank Connections
+Implementation `fb53ef4d32fdcee37cbde99b05d6dffa7bd09f67`
+(`feat(mobile): implement categories and cash flow`) pushed on the current branch.
+[PR #11](https://github.com/alirezapahlavann78/nova-bank/pull/11) confirmed MERGED with gh;
+merge `a010d0889ae9d2fbd73860868e81c6a47336e841`. No direct main push/branch switch.
+Sprint4.3 Reports & Bank Connections
 is next planned only, NOT_STARTED and not automatically authorized. Numerical4.2 financial blocker
 must remain explicit; publication or passing models do not close it or runtime acceptance.
