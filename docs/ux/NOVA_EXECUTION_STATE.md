@@ -109,4 +109,6 @@ Read requests suppress late session/filter/page delivery; no client totals/curre
 Metadata writes confirm and lock duplicates/uncertain failure; timeout does not abort server write.
 Server validation, category ownership and financial atomicity gaps remain documented limitations.
 No backend/schema/dependency changes.2.1 BLOCKED/DEFERRED;3.0/3.1/4.0 runtime/visual pending.
-Publication pending. Sprint4.2 NOT_STARTED; no automatic readiness/authorization.
+Implementation `341dfa4b492c68ba7f6d48a19c11ba10f37e1147` pushed; PR #9 confirmed MERGED
+as `eec22c13d4c151ca4e46877288d6b8b61e08f962`. Publication is not runtime acceptance.
+Sprint4.2 NOT_STARTED; no automatic readiness/authorization.

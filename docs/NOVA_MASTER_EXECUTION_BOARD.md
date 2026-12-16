@@ -759,5 +759,9 @@ switch under pending requests must run with legitimate local auth via `tools/loc
 Lists of account/category options remain unpaginated per existing contracts; no speculative API.
 
 ### Publication / next sprint
-Pending implementation commit/push/PR merge confirmation. Sprint4.2 not started or automatically ready;
+Implementation `341dfa4b492c68ba7f6d48a19c11ba10f37e1147`
+(`feat(mobile): implement transactions module`) pushed on the current branch.
+[PR #9](https://github.com/alirezapahlavann78/nova-bank/pull/9) confirmed MERGED with gh;
+merge `eec22c13d4c151ca4e46877288d6b8b61e08f962`. No direct main push/branch switch.
+Publication is not runtime/visual acceptance. Sprint4.2 not started or automatically ready;
 requires explicit authorization. Runtime/visual/security/financial mutation blockers remain open.
