@@ -7,14 +7,14 @@
 ## Current reconciled state (2026-12-14)
 
 - Branch: `arena/556e13bc-nova-bank`
-- Baseline for Sprint 3.0: `57e5623` (same branch fast-forwarded after verifying preserved files match published tip)
+- Baseline for Sprint 3.1: `040ccbe8520275d863eabbfda6d24944174e4ebd` (clean worktree at inspection)
 - Fixed roadmap: Waves 0–9 (no new waves/sprints)
 - Wave 0: DONE (prior verification report: `docs/ux/NOVA_WAVE_0_VERIFICATION.md`)
 - Wave 1: PARTIAL (source present; no dedicated verification report)
 - Sprint 2.1: BLOCKED / DEFERRED — browser runtime unavailable; API/auth prerequisites unresolved.
-- Wave 2: PARTIAL / acceptance BLOCKED (mobile automated checks pass; mandatory interactive journeys unverified). Not DONE; user separately authorized only Sprint 3.0.
+- Wave 2: PARTIAL / acceptance BLOCKED (mobile automated checks pass; mandatory interactive journeys unverified). Not DONE; user separately authorized Sprint 3.0 and now Sprint 3.1.
 - Sprint 3.0: SOURCE IMPLEMENTED; automated checks PASS; acceptance PARTIAL (runtime/visual/user acceptance unverified).
-- Sprint 3.1: NOT_STARTED, not automatically authorized.
+- Sprint 3.1: SOURCE IMPLEMENTED; automated checks PASS; runtime/visual/user acceptance PARTIAL / UNVERIFIED.
 - Waves 4–9: NOT_STARTED
 
 ## Deferred Wave 2 acceptance gate (not waived by Sprint 3.0 authorization)
@@ -51,3 +51,21 @@ No visual QA or user acceptance recorded. Full file ledger/commands/defect fix/p
 `docs/NOVA_MASTER_EXECUTION_BOARD.md` §16. Implementation `3eddcc8` pushed and merged via
 [PR #3](https://github.com/alirezapahlavann78/nova-bank/pull/3), confirmed merge `9d99c84`.
 Publication does not change the PARTIAL acceptance status or deferred Wave 2.1 gate.
+
+
+## Sprint 3.1 — Financial Command Center (current handoff)
+
+Explicitly authorized after the historical Sprint 3.0 snapshot above; roadmap 10 Waves / 26 Sprints
+unchanged. Source implemented: shared account overview/ledger previews, latest five transactions,
+recorded goal progress, per-loan remaining balances; independent loading/empty/error/retry/freshness.
+Read contracts VERIFIED IN SOURCE: GET /accounts, /transactions?page=1&limit=5, /goals, /loans.
+Cash-flow/budget currency aggregation PARTIAL and market wealth/official credit/available total
+UNAVAILABLE: no speculative API calls or invented zero/total/progress. Full audit:
+`docs/ux/NOVA_HOME_FINANCIAL_CONTRACT_AUDIT.md` (source verification is not live acceptance).
+
+Home tests 27/27, Wave 0 smoke, typecheck, lint (0 errors/35 warnings), diff check pass.
+48 browser cases discovered, attempted finance case blocked before interaction by missing Edge.
+Expo bundle + 6 route-shell responses verified only. Runtime/visual and real API/auth isolation
+remain UNVERIFIED. Wave 2.1 BLOCKED / DEFERRED; Sprint 3.0 acceptance still pending.
+Wave 4 NOT_STARTED and not automatically ready. Full file ledger/commands/debt/publication:
+master board §17. Publication pending at implementation snapshot; no backend/schema changes.

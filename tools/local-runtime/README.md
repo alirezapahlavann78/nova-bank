@@ -88,7 +88,7 @@ DONE from discovery, HTTP responses, screenshots alone, or mere suite creation. 
 remains unauthorized until all existing acceptance gates pass.
 
 
-## Sprint 3.0 Home Foundation coverage (additional, not Wave 2 acceptance)
+## Historical Sprint 3.0 Home Foundation coverage (additional, not Wave 2 acceptance)
 
 `specs/home-foundation.spec.cjs` adds a real-session Home case in each configured viewport:
 welcome, truthful financial availability copy, five contextual shortcuts, existing six tabs,
@@ -107,3 +107,34 @@ profile without names (no invented fallback), large system font scale (one-colum
 and RTL/header/tab overlap at both sizes. These states are unit-tested but not browser-verified
 by suite discovery. Profile/financial empty states must not be confused: financial summary
 is explicitly unavailable, not a claim about balances/transactions. Sprint 3.1 is not started.
+
+## Sprint 3.1 Financial Command Center
+
+After local API/DB setup and real login capture above, run from repository-root PowerShell:
+
+```powershell
+Push-Location tools/local-runtime
+npx --no-install playwright test specs/home-foundation.spec.cjs specs/home-command-center.spec.cjs
+Pop-Location
+```
+
+Both 390×844 and 430×932 projects run by default. Total discovery is now 48 cases:
+40 deferred navigation cases, 2 real-session Home cases, 6 test-fixture financial-state cases.
+The financial-state cases deliberately intercept only dashboard reads to test loading,
+empty/error, targeted retry, null amounts/progress and foreign-row rejection. They still
+require real auth/profile and are **not** proof of real financial API correctness. Fixtures
+exist only in tests, never production UI. Full real-data acceptance must also execute the
+Home case against real local accounts/transactions/goals/loans, including two distinct users.
+
+Review `docs/ux/NOVA_HOME_FINANCIAL_CONTRACT_AUDIT.md`. Never expect currency totals,
+verified bank sync, cash-flow totals, budget progress, market valuations or official credit
+scores: those contracts are not safe/available for Home. Account/transaction destinations
+are existing Wave 4 structural placeholders, not newly implemented modules.
+
+Manual gates: verify Persian signed amounts (income +, expense −, transfer unsigned),
+Toman/Rial labels without conversion, Jalali dates in Tehran, no zero for absent fields,
+independent retry, focus-return refresh, ownership/session switching/logout, receipt timestamps
+(not bank sync), two viewport layouts, large font scaling, overflow and header/tab spacing.
+Inspect screenshots and console; record exact failures. Browser fixture tests and unit tests
+do not replace this review. Wave 2.1 remains BLOCKED/DEFERRED; Sprint 3.0 acceptance pending;
+Wave 4 not started or automatically authorized.

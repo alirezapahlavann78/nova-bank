@@ -82,7 +82,8 @@ test('Home composition uses shared shell/states and truthful unavailable financi
   const page = read('app/(tabs)/home.tsx');
   assert.match(page, /NovaPage edges=\{\[\]\}/);
   for (const section of ['HomeWelcome', 'HomeShortcuts', 'HomeProfileStatus']) assert.match(page, new RegExp(`<${section}`));
-  assert.match(page, /به معنی صفر بودن موجودی یا نبود تراکنش نیست/);
+  assert.match(read('components/features/home/HomeFinancialOverview.tsx'), /به معنی صفر بودن موجودی یا نبود تراکنش نیست/);
+  for (const section of ['HomeFinancialOverview', 'HomeAccountsSection', 'HomeRecentTransactions', 'HomeGoalsSection', 'HomeCreditPreview', 'HomeUnavailableSections']) assert.match(page, new RegExp(`<${section}`));
   assert.match(page, /dir: 'rtl'/);
   assert.doesNotMatch(page, /direction: 'rtl'/); // RN Web rejects ViewStyle.direction
   assert.doesNotMatch(page, /HomeMetric|balanceAmount|formatCurrency|GlobalHeader|\/accounts|\/reports/);
