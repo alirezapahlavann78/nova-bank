@@ -85,4 +85,5 @@ no download retried, no screenshots or runtime/visual acceptance claimed. Backen
 and real writes/two-user isolation remain unverified. Server validation wiring gap documented,
 not repaired by client validation. No backend/schema/dependency changes.
 Wave2.1 BLOCKED/DEFERRED; 3.0/3.1 runtime/visual pending. Fixed10Waves/26Sprints.
-Sprint4.1 NOT_STARTED and not automatically ready. Publication pending below/board §18.
+Sprint4.1 NOT_STARTED and not automatically ready. Implementation `cb691b3` published through PR #7, confirmed MERGED as
+`56ff6317aae83a689108071ab7a306a89765dcee`; publication does not imply runtime acceptance.
