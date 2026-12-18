@@ -186,3 +186,20 @@ button touch targets, global header/six tabs and in-app back on device/browser. 
 flow/trends/weighted category/comparison cannot be accepted until backend currency-safe contracts
 are corrected (see4.2 audit). Never use client transaction sums to close this blocker. No category
 mutations/tags/report module/bank connections were added. Real backend two-user proof remains pending.
+
+## Sprint4.3 Reports & Bank Connections (PARTIAL)
+New API: GET /reports/financial?from=1405/09/01&to=1405/09/23&currency=IRT&granularity=day
+`from/to` are validated Jalali dates; 1–366days and preceding comparison must be supported.
+Legacy unsafe summary/overview/income-expense/trends/by-category/category-breakdown now410;
+old AI report tools fail closed until separately migrated. No unsafe fallback totals.
+Run `npx --no-install playwright test specs/reports-banks.spec.cjs` using legitimate auth.
+Two cases discovered; both viewport launches attempted, missing Edge before any interaction.
+Manual390×844/430×932: real multi-currency data/current+previous periods, Tehran midnight/Jalali
+Nowruz/leap month, null/partial/empty/invalid/range-cap/API410 states, chart numeric alternatives,
+server bar scaling, category ownership/anonymized bucket, currency change/rapid range switching,
+logout and pending requests, all-currency drilldown warning, real back/six tabs/profile/header,
+long bilingual labels/font scaling/contrast/wrapping/screenshots. No screenshot/visual pass claimed.
+Bank catalogue GET is reference only, no connect/sync/credentials UI. Missing genuine provider,
+consent/token custody/refresh/revoke/sync/audit contracts block external connections. Never record
+real financial identifiers, tokens or auth state in Git. Full API verification needs generated
+Prisma client (engine download currently TLS blocked); tests with mocked Prisma are not DB proof.

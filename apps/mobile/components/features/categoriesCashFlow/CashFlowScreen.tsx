@@ -165,6 +165,7 @@ export function CashFlowScreen() {
           }}
         />
       </CardSurface>
+      <Button variant="primary" label={label("گزارش اصلاح‌شده با تفکیک ارز", "Corrected currency-separated reports")} onPress={() => router.push("/money/reports" as never)} />
       <InsightsState state={activity.state} retry={activity.retry}>
         {(count) =>
           count === 0 ? (

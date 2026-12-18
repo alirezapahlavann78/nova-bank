@@ -6,8 +6,8 @@
 
 ## Current reconciled state (2026-12-14)
 
-- Branch: `arena/556e13bc-nova-bank`
-- Baseline for Sprint4.2: `5e4a415628c2d7d560ba595ddf2aed34f31011aa` (clean worktree at inspection)
+- Branch: `arena/e10973e3-nova-bank`
+- Baseline for Sprint4.3: `7a6e5e2f21c54592b1daaeddbd8335d6e58b9aed` (clean tree and matching remote main)
 - Fixed roadmap: Waves 0–9 (no new waves/sprints)
 - Wave 0: DONE (prior verification report: `docs/ux/NOVA_WAVE_0_VERIFICATION.md`)
 - Wave 1: PARTIAL (source present; no dedicated verification report)
@@ -18,7 +18,8 @@
 - Sprint 4.0: SOURCE IMPLEMENTED; runtime/visual acceptance pending.
 - Sprint 4.1: SOURCE IMPLEMENTED safe subset; financial mutations blocked by audited backend defects; runtime/visual pending.
 - Sprint4.2: PARTIAL — Categories source + safe Cash Flow count/period navigation implemented; numerical Cash Flow BLOCKED by backend currency/period defects, runtime/visual pending.
-- Wave4: PARTIAL; Sprint4.3+ NOT_STARTED, not authorized.
+- Sprint4.3: PARTIAL — corrected Reports source/backend tests; full API/runtime/visual pending, external connections unavailable.
+- Wave4: PARTIAL; no future sprint authorized.
 - Waves 5–9: NOT_STARTED
 
 ## Deferred Wave 2 acceptance gate (not waived by Sprint 3.0 authorization)
@@ -115,7 +116,7 @@ as `eec22c13d4c151ca4e46877288d6b8b61e08f962`. Publication is not runtime accept
 Sprint4.2 NOT_STARTED; no automatic readiness/authorization.
 
 
-## Sprint4.2 — Categories & Cash Flow (current handoff)
+## Sprint4.2 — Categories & Cash Flow (historical handoff)
 Explicitly authorized4.2 only; fixed10Waves/26Sprints. PARTIAL, not full numerical Cash Flow
 production completion. Categories owned list/bilingual names/allowlisted icons/income-expense
 filter/unknown types/selection-on-return source implemented. No search/tags/category writes.
@@ -136,3 +137,22 @@ Implementation `fb53ef4d32fdcee37cbde99b05d6dffa7bd09f67` pushed; PR #11 confirm
 as `a010d0889ae9d2fbd73860868e81c6a47336e841`. Publication does not close numerical/runtime gates.
 Next planned4.3 Reports & Bank Connections requires explicit authorization;
 NOT_STARTED and not automatically ready; numerical4.2 blocker remains open.
+
+
+## Sprint4.3 — Reports & Bank Connections (current handoff)
+Only4.3 authorized. New branch arena/e10973e3-nova-bank from7a6e5e2, initially clean.
+PARTIAL: currency-safe GET /reports/financial with strict Zod query, Jalali/Tehran period/buckets,
+income/expense/net, category breakdown with owned-only metadata, equal-duration comparison,
+server-scaled chart and explicit null/empty/partial semantics. Legacy unsafe monetary reports410,
+including old AI report tools (no AI expansion); canonical Reports and legacy analytics use new UI.
+Bank reference catalogue only: no provider/OAuth/consent/token/sync/revoke/audit contract. No fake
+connection buttons or credentials. No DB/schema/dependency changes; existing index reused.
+Audit NOVA_REPORTS_BANK_CONNECTIONS_CONTRACT_AUDIT.md; exact ledger/evidence/master board§21.
+13targeted API tests pass;6new mobile+15categories+15transactions+12accounts+27Home pass;
+Wave0 final exit0 (route export fixed);mobile typecheck/lint exit0(33warnings);API lint exit0(414warnings).
+Full API suite exit1:31suites fail missing generated Prisma,6pass/39tests. API typecheck exit2;
+Prisma generate exit1(TLS engine download), no repeated download. No schema change, no migration.
+Browser2cases discovered;both attempted launches missing Edge exit1 before interaction.
+No screenshot/runtime/visual/two-user/DB acceptance. Dependencies installed frozen ignore-scripts,
+no version changes. Board/state publication pending. Fixed10Waves/26Sprints;Wave2.1BLOCKED/DEFERRED;
+3.0/3.1/4.0/4.1runtime pending;4.2fallback not declared numerically complete. No future sprint started.

@@ -7,6 +7,11 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 export class ReportsController {
   constructor(private readonly reportsService: ReportsService) {}
 
+  @Get('financial')
+  async getFinancial(@Request() req: any, @Query() query: unknown) {
+    return this.reportsService.getFinancial(req.user.id, query);
+  }
+
   @Get('summary')
   async getSummary(@Request() req: any) {
     return this.reportsService.getSummary(req.user.id);

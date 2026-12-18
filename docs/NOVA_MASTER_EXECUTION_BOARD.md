@@ -2,9 +2,9 @@
 
 **Status:** AUTHORITATIVE — reconciles conflicting execution notes in `docs/ux/NOVA_EXECUTION_STATE.md` and the Wave 2 notes in `docs/ux/NOVA_UX_IMPLEMENTATION_PLAN.md`.
 **Date:** 2026-12-14
-**Current directive:** Sprint 4.2 Categories & Cash Flow explicitly authorized; §20 is current. Categories source implemented; numerical Cash Flow BLOCKED by audited backend currency/period defects, safe navigation/count subset implemented. Wave2.1 BLOCKED/DEFERRED;3.0/3.1/4.0/4.1 runtime/visual pending. Sprint4.3+ NOT_STARTED, not authorized.
+**Current directive:** Sprint4.3 Reports & Bank Connections authorized only; §21 current. Safe Reports source implemented, external banking UNAVAILABLE, sprint PARTIAL pending API/runtime/visual acceptance. Wave2.1 BLOCKED/DEFERRED;3.0/3.1/4.0/4.1 acceptance pending,4.2 historical limitations retained. No future sprint authorized.
 **Repository:** `alirezapahlavann78/nova-bank`
-**Branch:** `arena/556e13bc-nova-bank`
+**Branch:** `arena/e10973e3-nova-bank`
 **HEAD (at handoff audit):** `e41383f6750d04ec216f698e6d014de0481ede5c` ("test") — clean working tree before this task.
 
 ## 1. Product Scope (fixed)
@@ -51,7 +51,7 @@ Resolution:
 | 1 | Design System Foundation | PARTIAL (evidence gap) | Design-system source/components exist (`components/ui/nova/*`, tokens, DomainShell/GlobalHeader). No dedicated Wave 1 verification report in repo. Prior PASS claimed by handoff; not re-verified end-to-end in this session. |
 | 2 | Navigation / IA | PARTIAL (interactive runtime unverified) | Source + automated checks now satisfy navigation/route structure; Expo Web route-load smoke performed. Interactive tab/active-state/back/profile/notification runtime not browser-verified in this environment. |
 | 3 | Home | PARTIAL — Sprints 3.0/3.1 source implemented | Audited financial previews implemented; automated checks pass; runtime/visual/user acceptance unverified. Sprint 4.0 separately authorized. |
-| 4 | Money | PARTIAL — 4.0/4.1 + safe4.2 subset | Categories and period/count navigation source implemented; numerical Cash Flow BLOCKED, runtime/visual pending; Sprint4.3+ NOT_STARTED. |
+| 4 | Money | PARTIAL —4.3 corrected Reports source implemented | Versioned currency-safe report backend/UI; legacy unsafe monetary routes retired. External connections unavailable; full API/runtime/visual pending. No future sprint started. |
 | 5 | Pay | NOT_STARTED | Canonical pay routes exist; send/history re-export legacy screens; transfer/templates/beneficiaries/scheduled are placeholders. |
 | 6 | Grow | NOT_STARTED | Canonical grow routes exist; many re-export legacy screens; no Wave 6 rebuild. |
 | 7 | Credit | NOT_STARTED | Canonical credit routes exist; many re-export legacy lending screens; no Wave 7 rebuild. |
@@ -869,3 +869,103 @@ merge `a010d0889ae9d2fbd73860868e81c6a47336e841`. No direct main push/branch swi
 Sprint4.3 Reports & Bank Connections
 is next planned only, NOT_STARTED and not automatically authorized. Numerical4.2 financial blocker
 must remain explicit; publication or passing models do not close it or runtime acceptance.
+
+
+## 21. Sprint4.3 — Reports & Bank Connections (2026-12-14)
+
+### Preflight / scope / result
+Branch arena/e10973e3-nova-bank, baseline7a6e5e2f21c54592b1daaeddbd8335d6e58b9aed,
+clean worktree, ls-remote main matched. No branch switch or unrelated edits. Only4.3 authorized;
+fixed10Waves/26Sprints, no4.4/future work. Mandatory board/state/audits/backend/Money UI/runner
+inspection completed. Audit created BEFORE implementation:
+`docs/ux/NOVA_REPORTS_BANK_CONNECTIONS_CONTRACT_AUDIT.md`.
+Sprint PARTIAL: corrected Reports source implemented, mandatory full API/runtime/visual criteria
+remain UNVERIFIED, external banking BLOCKED/UNAVAILABLE. Previous acceptance gates not closed.
+
+### Backend contract / correctness
+GET /reports/financial explicit from/to Jalali1402–1499,currency IRT/USD/EUR,granularity day/month;
+Zod strict parsed in service (not merely exported DTO), invalid/unknown/pagination params400;
+1–366days and preceding equal-duration range. Typed version1 response currency+period+Tehran/
+Persian calendar metadata; overview income/expense/net/count/status, daily/Jalali-month buckets,
+category amounts/shares by type and currency, prior overview/net change. Server computes chart
+widths/percentages; no mobile totals. Transfers count only, not double-counted as income/expense.
+Empty periods/buckets null amounts, actual zero preserved, malformed amounts partial/null, unsafe
+integer sums/comparison rejected. Query scoped transaction.userId AND account.userId/currency;
+category metadata separate owned-only query, unknown/foreign categories anonymized (no foreignID).
+Bounded10001 sentinel across current+previous ->400 if over10000, no truncated totals. Deterministic
+transactionDate/id order; existing userId+transactionDate index reused, no index/schema changes;
+query plan/load test pending. Both periods from same transaction read; metadata can change later.
+Unsafe legacy summary/income-expense/overview/trends/by-category/category-breakdown now410 with
+migration notice, not silently changed response shape. Existing AI callers fail closed on those
+routes; no AI expansion. Budget/goal-performance implementations untouched and not in new UI.
+
+### Mobile / bank findings
+Canonical /money/reports and legacy /analytics use new Nova Reports composition: period presets
+(week/month/last-month/three-month), custom validated dates, explicit supported currency, daily/
+monthly view, overview, real server-scaled horizontal trend bars with numeric text alternatives,
+category shares, equal-duration comparison, loading/skeleton/empty/error/retry/partial states.
+IRR explicitly unsupported, IRT=Toman, no conversion. Transaction drilldowns retain dates/type/
+category but explicitly ALL CURRENCIES (transaction API lacks currency filter), never fake filtering.
+4.2 Cash Flow remains conservative fallback with explicit corrected-Reports link, not reclassified.
+
+Banks source only GET /banks and GET:id active reference catalogue; JWT, no user financial data.
+UI sanitized bilingual reference names and unavailable external connection explanation, manual
+Nova account link. No connect/sync/secret inputs/token state. Missing contracted provider,
+consent/OAuth, secure token custody/refresh/revoke, owned connection lifecycle/sync/audit; no fake
+success or bank-settlement claim. No DB access by agent/mobile, no new dependencies.
+Shared NovaPage/PageHeader via MoneyInsightsPage, surfaces/typography/Money/Progress/buttons/
+inputs/states/tokens, Persian/English labels, RTL/Jalali/Tehran/Persian digits. No unrelated redesign,
+6tabs/global header/redirects preserved. Real responsive/font/contrast/back acceptance pending.
+
+### Exact changed files
+- `apps/api/src/reports/financial-report.ts`
+- `apps/api/src/reports/reports.controller.ts`
+- `apps/api/src/reports/reports.service.ts`
+- `apps/api/test/financial-report-service.spec.ts`
+- `apps/api/test/financial-report.spec.ts`
+- `apps/api/test/reports.service.spec.ts`
+- `apps/mobile/app/analytics/index.tsx`
+- `apps/mobile/app/money/connected-banks.tsx`
+- `apps/mobile/app/money/reports.tsx`
+- `apps/mobile/components/features/categoriesCashFlow/CashFlowScreen.tsx`
+- `apps/mobile/components/features/reports/BankConnectionsScreen.tsx`
+- `apps/mobile/components/features/reports/ReportsScreen.tsx`
+- `apps/mobile/package.json`
+- `apps/mobile/services/financialReports.ts`
+- `apps/mobile/tests/financial-reports.test.mjs`
+- `apps/mobile/utils/financialReports.ts`
+- `docs/NOVA_MASTER_EXECUTION_BOARD.md`
+- `docs/ux/NOVA_EXECUTION_STATE.md`
+- `docs/ux/NOVA_REPORTS_BANK_CONNECTIONS_CONTRACT_AUDIT.md`
+- `tools/local-runtime/README.md`
+- `tools/local-runtime/specs/reports-banks.spec.cjs`
+
+Deleted: none. No Prisma schema/migration/dependency/lockfile changes. Existing analytics route
+implementation replaced intentionally to remove unsafe legacy money calls; URL retained.
+
+### Executed tests / limitations
+- Initial deps absent: tsc/jest/prettier unavailable. Installed frozen lockfile --ignore-scripts,
+  no package versions changed; local acceptance npm ci --ignore-scripts, no browser download.
+- Targeted API Jest financial-report + service: exit0,2suites/13tests, mocked Prisma only. Multi-
+  currency, owned transaction/account/category query, null/malformed/overflow/zero/empty, calendar/
+  Tehran/Nowruz/leap/month buckets/comparison, query rejection/cap/legacy410 covered.
+- Mobile financial reports: exit0,6tests; production model/schema context/nullable safety, bank
+  token stripping/connection capability false, actual authenticated GET transport and UI source
+  composition. Tests are models/transport/structural, not rendered React/native/browser proof.
+- Categories/CashFlow15,Transactions15,Accounts/Cards12,Home27 each exit0.
+- Wave0 initially exit1 because static smoke requires explicit default export on /analytics;
+  fixed export without changing smoke, rerun exit0 (35baseline routes).
+- Mobile typecheck exit0;mobile lint exit0,0errors/33warnings. API lint exit0,0errors/414warnings.
+- Full API Jest exit1:31suites failed on missing generated Prisma imports,6suites passed/39tests;
+  API typecheck exit2 (missing generated Prisma model members). Not declared API PASS.
+- Prisma generate attempted once exit1: binaries.prisma.sh TLS connection failure, no retry.
+  Schema unchanged; validation/migration not claimed. No real API/DB/test-account established.
+- Playwright reports-banks --list exit0,2viewport cases; attempted both390×844/430×932 exit1 before
+  interaction, missing /opt/microsoft/msedge/msedge. No downloads/screenshots fabricated.
+- git diff --check exit0. Runtime/visual/real auth/two-user isolation/API integration/native/
+  query-performance acceptance remains UNVERIFIED. Updated tools/local-runtime/README.md manual gates.
+
+### Publication / next
+Pending commit/push/PR merge evidence. Sprint remains PARTIAL regardless publication. External bank
+connections unavailable. Wave2.1BLOCKED/DEFERRED;3.0/3.1/4.0/4.1runtime/visual pending,4.2historical
+fallback not numerically complete. No future sprint authorized or started; roadmap unchanged.
