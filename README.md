@@ -71,3 +71,19 @@ Copy `.env.example` to `.env` and set required values. At minimum:
 ## License
 
 Proprietary
+
+
+## اجرای سریع محلی وب
+
+پیش‌نیاز: **Node.js22/Corepack** و **Docker Desktop روشن**. از ریشه مخزن:
+
+```sh
+corepack pnpm local:setup
+corepack pnpm local:start
+```
+
+آماده‌سازی فقط بار اول (و پس از تغییر migration/dependency)؛ دفعات بعد فقط `local:start`.
+پس از کامپایل API و Expo، `http://localhost:8081` را باز کنید. توقف: `Ctrl+C`؛ داده‌های دیتابیس
+حفظ می‌شوند. فایل‌های `.env` موجود بازنویسی نمی‌شوند؛ تنظیمات قدیمی ممکن است یک‌بار نیاز به اصلاح
+داشته باشند. فقط دیتابیس توسعهٔ محلی استفاده کنید، نه production. توضیح و رفع خطا:
+[Local web quick start](tools/dev/README.md). این اسکریپت به معنی تأیید runtime/visual پروژه نیست.
