@@ -966,6 +966,9 @@ implementation replaced intentionally to remove unsafe legacy money calls; URL r
   query-performance acceptance remains UNVERIFIED. Updated tools/local-runtime/README.md manual gates.
 
 ### Publication / next
-Pending commit/push/PR merge evidence. Sprint remains PARTIAL regardless publication. External bank
+Implementation `c5967117c891e79891e66d5fea83af763ec61883` pushed on current branch.
+[PR #13](https://github.com/alirezapahlavann78/nova-bank/pull/13) confirmed MERGED via gh,
+merge `3f72ba4a8b13b9468b5d7eefefc482f0f276bce8`. No direct main push/branch switch.
+Sprint remains PARTIAL regardless publication. External bank
 connections unavailable. Wave2.1BLOCKED/DEFERRED;3.0/3.1/4.0/4.1runtime/visual pending,4.2historical
 fallback not numerically complete. No future sprint authorized or started; roadmap unchanged.
