@@ -1,1 +1,1 @@
-export { default } from "../analytics";
+export { ReportsScreen as default } from "../../components/features/reports/ReportsScreen";

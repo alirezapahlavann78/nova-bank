@@ -38,14 +38,7 @@ describe('ReportsService', () => {
     expect(service).toBeDefined();
   });
 
-  it('getSummary should return summary', async () => {
-    prisma.transaction.aggregate
-      .mockResolvedValueOnce({ _sum: { amount: 100 } } as any)
-      .mockResolvedValueOnce({ _sum: { amount: 50 } } as any);
-    prisma.account.findMany.mockResolvedValue([{ balance: 150 }]);
-    const result = await service.getSummary('1');
-    expect(result.totalIncome).toBe(100);
-    expect(result.totalExpenses).toBe(50);
-    expect(result.netCashFlow).toBe(50);
+  it('getSummary rejects retired unsafe contract', async () => {
+    await expect(service.getSummary('1')).rejects.toMatchObject({ status: 410 });
   });
 });
