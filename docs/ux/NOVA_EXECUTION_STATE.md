@@ -154,5 +154,7 @@ Full API suite exit1:31suites fail missing generated Prisma,6pass/39tests. API t
 Prisma generate exit1(TLS engine download), no repeated download. No schema change, no migration.
 Browser2cases discovered;both attempted launches missing Edge exit1 before interaction.
 No screenshot/runtime/visual/two-user/DB acceptance. Dependencies installed frozen ignore-scripts,
-no version changes. Board/state publication pending. Fixed10Waves/26Sprints;Wave2.1BLOCKED/DEFERRED;
+no version changes. Implementation `c5967117c891e79891e66d5fea83af763ec61883` pushed on current branch;PR13
+confirmed MERGED as `3f72ba4a8b13b9468b5d7eefefc482f0f276bce8`. Publication is not acceptance.
+Fixed10Waves/26Sprints;Wave2.1BLOCKED/DEFERRED;
 3.0/3.1/4.0/4.1runtime pending;4.2fallback not declared numerically complete. No future sprint started.
