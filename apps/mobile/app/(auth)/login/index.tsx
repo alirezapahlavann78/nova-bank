@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ComponentRef } from "react";
 import {
   View,
   Text,
@@ -25,7 +25,7 @@ import { normalizePhone } from "../../../utils/phone";
 export default function LoginScreen() {
   const [phoneInput, setPhoneInput] = useState("");
   const [password, setPassword] = useState("");
-  const passwordRef = useRef<TextInput>(null);
+  const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const { login } = useAuth();
