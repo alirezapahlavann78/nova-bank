@@ -480,7 +480,7 @@ export interface GlassInputProps extends TextInputProps {
   containerStyle?: StyleProp<ViewStyle>;
 }
 
-export const GlassInput = React.forwardRef<TextInput, GlassInputProps>(
+export const GlassInput: React.ForwardRefExoticComponent<React.PropsWithoutRef<GlassInputProps> & React.RefAttributes<React.ComponentRef<typeof TextInput>>> = React.forwardRef<React.ComponentRef<typeof TextInput>, GlassInputProps>(
   ({ label, icon, error, className, containerStyle, onFocus, onBlur, ...props }, ref) => {
     const theme = useTheme();
     const [focused, setFocused] = React.useState(false);

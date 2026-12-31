@@ -24,7 +24,7 @@ export interface InputProps extends Omit<TextInputProps, "style"> {
   accessibilityLabel?: string;
 }
 
-export const Input = React.forwardRef<TextInput, InputProps>(function Input(
+export const Input: React.ForwardRefExoticComponent<React.PropsWithoutRef<InputProps> & React.RefAttributes<React.ComponentRef<typeof TextInput>>> = React.forwardRef<React.ComponentRef<typeof TextInput>, InputProps>(function Input(
   {
     label,
     helper,
